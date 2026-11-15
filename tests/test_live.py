@@ -55,7 +55,7 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(self.session.snapshot()['mode'],'paused')
         self.assertIsNone(self.session.cycle)
         self.assertEqual(self.session.valid,0)
-        self.frame();self.session.control({'action':'start'})
+        self.frame();self.assertEqual(self.session.mode,'playing')
         self.frame();self.frame(angle=80,env=500)
         self.frame(dt=1)
         self.assertEqual(self.session.snapshot()['mode'],'paused')
@@ -68,6 +68,35 @@ class LiveTests(unittest.TestCase):
         self.now+=1
         self.assertEqual(self.session.snapshot()['telemetry']['calibration'],'none')
         self.assertIsNone(self.session.calibration)
+
+    def test_pose_reacquisition_resumes_but_manual_pause_does_not(self):
+        self.calibrate();self.session.control({'action':'start'})
+        self.frame();self.frame(angle=80,env=500)
+        self.session.feed_pose(None)
+        self.assertTrue(self.session.snapshot()['telemetry']['auto_resume'])
+        self.frame(angle=80,env=500)
+        self.assertEqual(self.session.mode,'playing')
+        self.assertIsNone(self.session.cycle)
+        self.assertEqual(self.session.valid,0)
+        self.frame(angle=155,env=500);self.rep()
+        self.assertEqual(self.session.valid,1)
+        self.session.feed_pose(None)
+        self.session.control({'action':'pause'})
+        self.frame()
+        self.assertEqual(self.session.mode,'paused')
+        self.assertFalse(self.session.auto_resume)
+
+    def test_stale_camera_resumes_after_snapshot_but_emg_gap_cancels_resume(self):
+        self.calibrate();self.session.control({'action':'start'})
+        for _ in range(6):
+            self.now+=.1;self.session.feed_emg([500,2000,500,2010])
+        self.assertTrue(self.session.snapshot()['telemetry']['auto_resume'])
+        self.frame()
+        self.assertEqual(self.session.mode,'playing')
+        self.session.feed_pose(None)
+        self.now+=1;self.session.feed_emg([500,2000,500,2010]);self.frame()
+        self.assertEqual(self.session.mode,'paused')
+        self.assertFalse(self.session.auto_resume)
 
     def test_bad_calibration_and_reconnect_do_not_reuse_old_calibration(self):
         self.frame();self.session.calibrate('rest')
@@ -88,7 +117,30 @@ class LiveTests(unittest.TestCase):
         self.assertIsNone(parser.parse('3704,5000,1,1,1'))
         with self.assertRaises(ValueError):parser.parse('999999,100,2000,100,2000')
         with self.assertRaises(ValueError):parser.parse(HEADER)
-        with self.assertRaises(ValueError):StreamParser().parse('time_us,biceps_env,biceps_raw,triceps_env,triceps_raw')
+        with self.assertRaises(ValueError):StreamParser().parse('time_us,env,raw')
+
+    def test_installed_v3_forearm_header_keeps_env_raw_channel_order(self):
+        parser=StreamParser()
+        self.assertIsNone(parser.parse('time_us,biceps_env,biceps_raw,triceps_env,triceps_raw'))
+        self.assertEqual(parser.parse('1023279,705,1762,0,1771'),[705,1762,0,1771])
+        with self.assertRaises(ValueError):parser.parse(HEADER)
+        with self.assertRaises(ValueError):StreamParser().parse('time_us,biceps_raw,biceps_env,triceps_raw,triceps_env')
+
+    def test_failed_active_calibration_keeps_tracking_and_allows_retry(self):
+        self.frame();self.session.calibrate('rest')
+        for _ in range(32):self.frame()
+        self.session.calibrate('active')
+        for _ in range(32):self.frame(angle=145,env=110)
+        state=self.session.snapshot()
+        self.assertIn('CH1 수축 신호 부족',state['telemetry']['errors']['calibration'])
+        self.assertIn('팔꿈치 굽힘 부족',state['telemetry']['errors']['calibration'])
+        self.assertTrue(state['telemetry']['fresh'])
+        self.assertEqual(state['telemetry']['angle'],145)
+        with self.assertRaises(ValueError):self.session.control({'action':'start'})
+        self.session.calibrate('active')
+        self.assertNotIn('calibration',self.session.errors)
+        for _ in range(32):self.frame(angle=65,env=500)
+        self.assertEqual(self.session.phase,'complete')
 
     def test_settings_validation(self):
         for value in [dict(port='COM3',camera=True),dict(port='../../private'),dict(port='COM3',activation=float('nan')),dict(port='COM3',model_path='x')]:

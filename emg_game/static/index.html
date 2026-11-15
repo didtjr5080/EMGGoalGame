@@ -37,6 +37,11 @@
 
     <aside class="deck" aria-label="세트 현황과 운동 조작">
       <div class="panel-heading"><h1>이번 세트</h1><span>진행 현황</span></div>
+      <section id="liveCameraBlock" class="live-camera-block" aria-label="실시간 자세 확인" hidden>
+        <div class="section-heading"><h2>실시간 캠</h2><span id="liveCameraStatus" role="status">인식 대기</span></div>
+        <img id="sessionCameraPreview" alt="운동하는 팔의 실시간 카메라 영상과 자세 추적선" hidden>
+        <p class="hint" id="liveCameraHint">어깨·팔꿈치·손목과 골반이 보이게 해주세요.</p>
+      </section>
       <div class="panel-scroll">
         <section class="score-section" aria-label="목표 진행">
           <div class="score-caption">완료한 유효 반복</div><div class="score"><strong id="validCount">0</strong><span id="goalCount">/ 10</span><small>회</small></div>

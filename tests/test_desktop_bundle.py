@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+from emg_game.common import pose_model_path
 
 from emg_game.desktop import verify_bundle
 from emg_game.game_data import POLICY
@@ -9,6 +11,10 @@ from emg_game.common import file_info
 
 
 class DesktopBundleTests(unittest.TestCase):
+    def test_pose_model_uses_executable_directory_when_frozen(self):
+        with patch('sys.frozen', True, create=True), patch('sys.executable', str(Path.cwd()/'한글 폴더'/'REHAB_QUEST.exe')):
+            self.assertEqual(pose_model_path(), Path.cwd()/'한글 폴더'/'models'/'pose_landmarker_lite.task')
+
     def fixture(self,root):
         replay=root/'bundled_replay';replay.mkdir(parents=True)
         data={'schema_version':1,'policy':POLICY,

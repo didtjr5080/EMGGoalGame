@@ -6,9 +6,12 @@ import threading
 import time
 from collections import deque
 from pathlib import Path
+from .common import pose_model_path
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = 'time_us,biceps_env,biceps_raw,brachio_env,brachio_raw'
+# The installed v3 firmware retains triceps names for the physical forearm sensor.
+V3_HEADER = 'time_us,biceps_env,biceps_raw,triceps_env,triceps_raw'
 DEFAULTS = dict(port='', baud=460800, camera=0, arm='right', emg_channel=1,
                 goal=10, activation=.25, min_duration=.6, max_duration=12.)
 
@@ -41,8 +44,8 @@ class StreamParser:
         if line.startswith('time_us,'):
             if self.header:
                 raise ValueError('센서가 재시작됐습니다. 다시 연결하고 보정하세요.')
-            if line != HEADER:
-                raise ValueError('센서 프로필 불일치: 이두근/상완요골근 4 ADC 채널 펌웨어가 필요합니다.')
+            if line not in (HEADER, V3_HEADER):
+                raise ValueError(f'센서 프로필 불일치: 지원하지 않는 CSV 헤더입니다: {line}')
             self.header = True
             self.previous = None
             return None
@@ -109,6 +112,7 @@ class LiveSession:
         self.reset()
 
     def reset(self):
+        self.auto_resume = False
         self.generation += 1
         self.mode = 'ready'
         self.valid = self.invalid = self.streak = self.best = 0
@@ -119,7 +123,7 @@ class LiveSession:
 
     def fresh(self):
         now = self.clock()
-        return self.connected and not self.errors and now-self.emg_at < .35 and now-self.pose_at < .5 and self.pose is not None
+        return self.connected and not any(key != 'calibration' for key in self.errors) and now-self.emg_at < .35 and now-self.pose_at < .5 and self.pose is not None
 
     def levels(self):
         if not self.emg:
@@ -128,6 +132,7 @@ class LiveSession:
 
     def fail(self, device, message):
         with self.lock:
+            self.auto_resume = False
             self.errors[device] = str(message)
             self.calibration = None
             self.phase = 'none'
@@ -138,6 +143,8 @@ class LiveSession:
 
     def feed_emg(self, row):
         with self.lock:
+            if self.clock()-self.emg_at > .35:
+                self.auto_resume = False
             if self.clock()-self.emg_at > .35 and self.mode == 'playing':
                 self.mode = 'paused'
                 self.cycle, self.armed = None, False
@@ -152,12 +159,19 @@ class LiveSession:
                 self.armed = False
                 if self.mode == 'playing':
                     self.mode = 'paused'
+                    self.auto_resume = True
             self.pose, self.pose_at, self.jpeg = pose, now, jpeg
             if self.phase in ('rest', 'active'):
                 self.collect()
             if self.mode != 'playing':
-                return
+                if self.mode == 'paused' and self.auto_resume and self.fresh() and self.calibration is not None:
+                    self.mode = 'playing'
+                    self.auto_resume = False
+                    self.cycle, self.armed = None, False
+                else:
+                    return
             if not self.fresh():
+                self.auto_resume = self.pose is None and now-self.emg_at < .35 and not self.errors
                 self.mode = 'paused'
                 self.cycle = None
                 self.armed = False
@@ -169,6 +183,8 @@ class LiveSession:
             raise ValueError('게임을 멈추고 캠·EMG 신호가 정상인지 확인하세요.')
         if phase not in ('rest', 'active') or phase == 'active' and self.rest is None:
             raise ValueError('먼저 힘을 빼고 팔을 편 상태에서 안정 보정을 진행하세요.')
+        self.errors.pop('calibration', None)
+        self.auto_resume = False
         self.calibration = None
         self.cycle = None
         self.armed = False
@@ -198,9 +214,15 @@ class LiveSession:
             return
         spans = [summary['env'][i]-self.rest['env'][i] for i in (0, 1)]
         channel = self.settings['emg_channel']-1
-        if spans[channel] < 30 or self.rest['angle']-summary['angle'] < 35:
+        angle_span = self.rest['angle']-summary['angle']
+        reasons = []
+        if spans[channel] < 30:
+            reasons.append(f'CH{channel+1} 수축 신호 부족: 안정 {self.rest["env"][channel]:.0f} → 수축 {summary["env"][channel]:.0f} ADC (증가 {spans[channel]:.0f}, 최소 30 필요)')
+        if angle_span < 35:
+            reasons.append(f'팔꿈치 굽힘 부족: 안정 {self.rest["angle"]:.0f}° → 수축 {summary["angle"]:.0f}° (차이 {angle_span:.0f}°, 최소 35° 필요)')
+        if reasons:
             self.phase = 'rest_done'
-            self.errors['calibration'] = '수축 신호 또는 굽힘 범위가 부족합니다. 다시 연결해 처음부터 보정하세요.'
+            self.errors['calibration'] = ' / '.join(reasons) + '. 자세·센서를 확인하고 수축 보정을 다시 누르세요. 안정 자세를 바꾸면 안정 보정부터 다시 진행하세요.'
             return
         self.calibration = dict(rest=self.rest, active=summary, spans=spans)
         self.phase = 'complete'
@@ -257,6 +279,7 @@ class LiveSession:
         with self.lock:
             fresh = self.fresh()
             if self.mode == 'playing' and not fresh:
+                self.auto_resume = (self.pose is None or self.clock()-self.pose_at >= .5) and self.clock()-self.emg_at < .35 and not self.errors
                 self.mode = 'paused'
                 self.cycle = None
                 self.armed = False
@@ -270,7 +293,7 @@ class LiveSession:
                         valid_count=self.valid, invalid_count=self.invalid, elapsed_s=self.elapsed,
                         streak=self.streak, best_streak=self.best, current=None, history=self.history[-16:],
                         telemetry=dict(connected=self.connected, fresh=fresh, errors=self.errors.copy(),
-                                       angle=self.pose['angle'] if fresh else None, env=self.levels(),
+                                       auto_resume=self.auto_resume, angle=self.pose['angle'] if fresh else None, env=self.levels(),
                                        calibration=phase, progress=min(1, (self.clock()-self.phase_start)/3) if phase in ('rest', 'active') else 0,
                                        ready=fresh and self.calibration is not None), settings=self.settings.copy())
 
@@ -290,8 +313,10 @@ class LiveSession:
                 if self.mode not in ('ready', 'paused') or not self.fresh() or self.calibration is None:
                     raise ValueError('캠·EMG 연결과 두 단계 초기 보정을 완료하세요.')
                 self.mode = 'playing'
+                self.auto_resume = False
                 self.cycle, self.armed = None, False
             elif action == 'pause':
+                self.auto_resume = False
                 if self.mode == 'playing':
                     self.mode = 'paused'
                 self.cycle, self.armed = None, False
@@ -306,7 +331,7 @@ class LiveSession:
             raise ValueError('선택한 COM 포트를 찾을 수 없습니다.')
         import cv2
         import mediapipe
-        if not (ROOT/'models/pose_landmarker_lite.task').is_file():
+        if not pose_model_path().is_file():
             raise ValueError('자세 모델이 없습니다. scripts/Setup-Live.ps1을 실행하세요.')
         self.close()
         with self.lock:
@@ -327,6 +352,7 @@ class LiveSession:
                 worker.start()
 
     def close(self):
+        self.auto_resume = False
         self.stop.set()
         for worker in self.threads:
             worker.join(timeout=3)
@@ -374,7 +400,7 @@ class LiveSession:
             from mediapipe.tasks import python
             from mediapipe.tasks.python import vision
             options = vision.PoseLandmarkerOptions(
-                base_options=python.BaseOptions(model_asset_path=str(ROOT/'models/pose_landmarker_lite.task')),
+                base_options=python.BaseOptions(model_asset_buffer=pose_model_path().read_bytes()),
                 running_mode=vision.RunningMode.VIDEO, num_poses=1)
             camera = cv2.VideoCapture(self.settings['camera'], cv2.CAP_DSHOW)
             if not camera.isOpened():

@@ -8,8 +8,10 @@ dist/
 models/*.task
 
 # Distribution binaries belong in GitHub Releases.
+/REHAB_QUEST.exe
 /releases/*.exe
 /releases/build_manifest.json
+/releases/models/*.task
 /releases/legacy/
 # Keep local original archives and inactive model versions out of source history.
 /asset/*.zip

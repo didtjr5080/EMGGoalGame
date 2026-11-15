@@ -1,12 +1,22 @@
 export function setupSettings({request, setState, getState, showError, isBusy}) {
   const $ = id => document.getElementById(id);
   let pending=false, loading=false, stopped=false, previewPending=false, lastLive=null, savedPort='', revision=0;
+  let sessionPreviewPending=false;
   const phases={none:'연결 후 안정 보정을 시작하세요.',rest:'힘을 빼고 팔을 편 자세를 3초 유지하세요.',
     rest_done:'안정 보정 완료. 팔을 굽혀 힘을 준 채 수축 보정을 진행하세요.',active:'팔을 굽혀 힘을 준 자세를 3초 유지하세요.',complete:'보정 완료. 팔을 편 상태에서 게임을 시작하세요.'};
   function update(state) {
     const t=state.telemetry;
     if (!t) return;
     lastLive=state;
+    const showCamera=state.source==='live' && t.connected;
+    $('liveCameraBlock').hidden=!showCamera;
+    $('liveCameraStatus').textContent=t.fresh?'자세 인식 중':'자세·신호 확인 중';
+    $('liveCameraHint').textContent=t.auto_resume?'자세가 다시 인식되면 자동으로 이어집니다. 팔을 펴고 준비하세요.':t.fresh?'어깨·팔꿈치·손목과 골반을 화면 안에 유지하세요.':'운동하는 사람만 화면에 나오도록 하고 팔과 골반을 보여주세요.';
+    if(showCamera && !document.hidden && !sessionPreviewPending) {
+      sessionPreviewPending=true;
+      $('sessionCameraPreview').src=`/api/camera.jpg?t=${Date.now()}`;
+    }
+    if(!showCamera)$('sessionCameraPreview').hidden=true;
     $('deviceStatus').textContent=Object.values(t.errors).join(' / ') || (t.fresh?'캠 · EMG 정상':'캠 · EMG 신호 대기 / 팔과 몸통이 보이도록 앉으세요.');
     $('calibrationStatus').textContent=phases[t.calibration];
     $('calibrationProgress').value=t.calibration==='complete'?1:t.progress;
@@ -27,6 +37,8 @@ export function setupSettings({request, setState, getState, showError, isBusy}) 
   }
   $('cameraPreview').onload=()=>{previewPending=false;$('cameraPreview').hidden=false;};
   $('cameraPreview').onerror=()=>{previewPending=false;$('cameraPreview').hidden=true;};
+  $('sessionCameraPreview').onload=()=>{sessionPreviewPending=false;$('sessionCameraPreview').hidden=false;};
+  $('sessionCameraPreview').onerror=()=>{sessionPreviewPending=false;$('sessionCameraPreview').hidden=true;};
   async function run(fn) {
     if(pending || isBusy())return;
     revision++;

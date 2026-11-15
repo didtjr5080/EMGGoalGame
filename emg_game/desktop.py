@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import webbrowser
 
-from .common import file_info, read_json
+from .common import file_info, read_json, pose_model_path
 from .game_data import load_package
 from .server import make_server
 
@@ -45,7 +45,7 @@ def main():
             from mediapipe.tasks import python
             from mediapipe.tasks.python import vision
             options=vision.PoseLandmarkerOptions(base_options=python.BaseOptions(
-                model_asset_path=str(root/'models/pose_landmarker_lite.task')))
+                model_asset_buffer=pose_model_path().read_bytes()))
             with vision.PoseLandmarker.create_from_options(options):
                 pass
             print(json.dumps({'pose_model':'loaded','opencv':cv2.__version__,'serial_backend':'loaded'}))

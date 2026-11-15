@@ -8,6 +8,8 @@ EMGtrain에서 분리한 독립 게임입니다. 게임 코드·3D 에셋·고�
 
 Windows 실행 파일은 [최신 릴리즈](https://github.com/didtjr5080/EMGGoalGame/releases/latest)에서 `REHAB_QUEST.exe`를 내려받으세요. Python 설치 없이 로컬 서버와 브라우저가 열립니다. 종료는 콘솔의 Ctrl+C입니다.
 
+자세 인식 모델은 EXE와 같은 폴더의 `models/pose_landmarker_lite.task`를 사용합니다. EXE를 옮길 때 `models` 폴더도 함께 복사하세요. 모델은 Python에서 바이트로 읽어 MediaPipe에 전달하므로 한글 경로에서도 로딩할 수 있습니다.
+
 **이전 게임 프로세스와 브라우저 탭을 모두 종료한 후 실행하세요.** 구버전 서버가 남아 있으면 브라우저가 이전 모델에 연결될 수 있습니다.
 
 소스에서 처음 실행할 때:
@@ -21,6 +23,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\Start-QuestGame.ps1
 처음에는 설치 스크립트로 전용 `.venv`와 자세 모델을 설치합니다. 설치한 뒤에는 시작 스크립트만 실행하면 됩니다. Python 3.12 권장. `Setup-Live.ps1`은 의존성과 공식 MediaPipe Pose Landmarker Lite 모델을 설치합니다. 게임을 실행할 때마다 학습·에셋 재생성·테스트를 수행하지 않습니다.
 
 ## 캠·EMG 연결과 보정
+
+실시간 운동 화면 오른쪽의 캠 블록에서 자세 인식을 확인할 수 있습니다. 운동 중 자세 인식이 끊기면 진행 중 반복은 취소하고 대기하며, 캠이 다시 인식하고 EMG 신호가 정상이면 자동으로 이어집니다. 팔을 편 상태에서 다음 반복을 시작하세요. 직접 누른 일시정지와 EMG 단절·장치 오류에는 자동 재개하지 않습니다.
 
 1. **장치 설정**을 열고 입력 모드를 **캠 + EMG 실시간 운동**으로 선택합니다.
 2. ESP32 COM 포트, 카메라 번호(기본 0), 운동할 팔, 활성 판정 센서, 목표 횟수를 설정합니다. CH1은 이두근, CH2는 상완요골근입니다.
@@ -41,7 +45,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\Start-QuestGame.ps1
 time_us,biceps_env,biceps_raw,brachio_env,brachio_raw
 ```
 
-연결 시 ESP32 EN을 한 번 리셋해 부팅 헤더를 확인합니다. 다른 헤더(예: triceps 프로필), ADC 포화, 재시작 또는 20ms를 넘는 장치 시각 간격을 발견하면 보정을 무효화합니다. 다른 펌웨어 프로필을 자동으로 같은 센서로 취급하지 않습니다.
+현재 장치의 v3 펌웨어 헤더 `time_us,biceps_env,biceps_raw,triceps_env,triceps_raw`도 지원합니다. 이 펌웨어는 CH2 전완 센서의 ENV/RAW를 호환성을 위해 `triceps`라는 이름으로 전송합니다. 실제 부착 위치가 이두근/전완인지 확인하세요. 값의 순서는 CH1 ENV/RAW, CH2 ENV/RAW로 유지합니다.
+
+연결 시 ESP32 EN을 한 번 리셋해 부팅 헤더를 확인합니다. 위 두 형식 이외의 헤더, ADC 포화, 재시작 또는 20ms를 넘는 장치 시각 간격을 발견하면 보정을 무효화합니다.
 
 카메라 처리는 [MediaPipe Python Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker/python)를 사용합니다. 영상은 로컬 처리·미리보기만 하며 파일로 녹화하거나 외부에 전송하지 않습니다. 게임 설정만 `settings.json`에 저장하며 보정값은 세션 메모리에 둡니다. CSV 저장으로 반복별 판정·RMS를 내보낼 수 있습니다.
 

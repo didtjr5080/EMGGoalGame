@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from .game_data import load_package
 from .live import LiveSession, devices
 
-UI_VERSION='rehab-quest-v23'
+UI_VERSION='rehab-quest-v24'
 
 IMAGE_PATHS=frozenset(['/images/arm-wrestling-arena.png','/images/rep-quest-logo-v1.png','/images/rehab-quest-logo.png','/images/rehab-quest-logo-transparent.png'])
 STATIC_FILES={

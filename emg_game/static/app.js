@@ -3,7 +3,7 @@ import {setupSettings} from './settings.js';
 const $ = id => document.getElementById(id);
 const arena = $("arena"), ctx = arena.getContext("2d"), graph = $("graph"), gc = graph.getContext("2d");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const UI_VERSION="rehab-quest-v23";
+const UI_VERSION="rehab-quest-v24";
 let state = null, token = null, busy = false, elapsed = 0, lastFrame = 0, pulse = 0, lastAngle = 155, errorTimer;
 let stage = null;
 let assetsReady = false, rendererFault = false;
@@ -44,7 +44,7 @@ function updateButtons() {
   if(state?.source==='live' && !state.telemetry.ready)$("start").disabled=true;
   $("start").textContent=state?.mode==="paused" ? "이어서 재생" : "재생 시작";
   if(state?.source==='live')$("start").textContent=state?.mode==="paused" ? "이어서 운동" : "운동 시작";
-  $("pause").disabled=busy || !playing;
+  $("pause").disabled=busy || (!playing && !state?.telemetry?.auto_resume);
   $("reset").disabled=busy || !state;
   $("step").disabled=busy || !state || !assetsReady || rendererFault || playing || ended;
   if(state?.source==='live')$("step").disabled=true;
@@ -62,6 +62,7 @@ function branchBadge(id, value) {
 function updateHud() {
   if (!state) return;
   $("stateBadge").textContent=modes[state.mode];
+  if(state.telemetry?.auto_resume)$("stateBadge").textContent='인식 대기 · 자동 재개';
   $("validCount").textContent=state.valid_count;
   $("goalCount").textContent=`/ ${state.goal}`;
   $("arenaCount").textContent=String(state.valid_count).padStart(2,"0");

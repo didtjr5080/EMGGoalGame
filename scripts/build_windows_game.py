@@ -22,7 +22,7 @@ def build():
     payload=ROOT/'build/quest_payload'
     payload.mkdir(parents=True,exist_ok=True)
     files={}
-    for base in ['emg_game/static','bundled_replay','models']:
+    for base in ['emg_game/static','bundled_replay']:
         for path in (ROOT/base).rglob('*'):
             if not path.is_file():continue
             relative=path.relative_to(ROOT).as_posix()
@@ -44,9 +44,13 @@ def build():
     args.append(str(ROOT/'scripts/quest_desktop_entry.py'))
     subprocess.run(args,cwd=ROOT,check=True)
     executable=ROOT/'dist/quest/REHAB_QUEST.exe'
+    (executable.parent/'models').mkdir(exist_ok=True)
+    shutil.copy2(pose,executable.parent/'models'/pose.name)
     result=subprocess.run([str(executable),'--verify-bundle'],check=True,capture_output=True,text=True,encoding='utf-8')
     live_result=subprocess.run([str(executable),'--verify-live'],check=True,capture_output=True,text=True,encoding='utf-8')
     release=ROOT/'releases';release.mkdir(exist_ok=True)
+    (release/'models').mkdir(exist_ok=True)
+    shutil.copy2(pose,release/'models'/pose.name)
     target=release/'REHAB_QUEST.exe'
     try:
         shutil.copy2(executable,target)
@@ -56,6 +60,8 @@ def build():
     (release/'build_manifest.json').write_text(json.dumps(dict(filename=target.name,executable=file_info(target),bundle=manifest,
         verification=json.loads(result.stdout),live_verification=json.loads(live_result.stdout)),indent=2),encoding='utf-8')
     print('Built and verified:',target)
+    shutil.copy2(executable,ROOT/'REHAB_QUEST.exe')
+    print('Updated:',ROOT/'REHAB_QUEST.exe')
 
 
 if __name__=='__main__':build()

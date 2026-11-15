@@ -1,7 +1,13 @@
 """Small file helpers for the standalone game."""
 import hashlib
 import json
+import sys
 from pathlib import Path
+
+
+def pose_model_path():
+    root = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parents[1]
+    return root/'models/pose_landmarker_lite.task'
 
 class ContractError(ValueError):
     pass
