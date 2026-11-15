@@ -9,3 +9,7 @@
 ## REHAB QUEST
 
 `rehab-quest-logo.png`는 사용자가 제공한 새 원본 이미지이며, 재생성하거나 수정하지 않고 그대로 사용합니다. 상단 로고, 브라우저 아이콘, Windows 실행 파일 아이콘에 적용합니다.
+
+## Transparent icon
+
+`rehab-quest-logo-transparent.png` removes the exterior background with imagegen. The enclosed dark shield and banner remain opaque. The original `rehab-quest-logo.png` is preserved. The transparent variant is used in the header, favicon, and Windows executable icon.

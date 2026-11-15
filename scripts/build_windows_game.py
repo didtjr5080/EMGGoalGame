@@ -34,7 +34,7 @@ def build():
               'ui_version':UI_VERSION,'live_inference':'calibrated_rules','files':files}
     (payload/'bundle_manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
     args=[sys.executable,'-m','PyInstaller','--noconfirm','--onefile','--console','--name','REHAB_QUEST',
-          '--icon',str(ROOT/'emg_game/static/images/rehab-quest-logo.png'),'--paths',str(ROOT),'--distpath',str(ROOT/'dist/quest'),'--workpath',str(ROOT/'build/quest'),
+          '--icon',str(ROOT/'emg_game/static/images/rehab-quest-logo-transparent.png'),'--paths',str(ROOT),'--distpath',str(ROOT/'dist/quest'),'--workpath',str(ROOT/'build/quest'),
           '--specpath',str(ROOT/'build/quest'),'--collect-all','mediapipe',
           '--hidden-import','serial.tools.list_ports_windows']
     for name in ['torch','tensorflow','pandas','sklearn','IPython','notebook','playwright','pytest']:

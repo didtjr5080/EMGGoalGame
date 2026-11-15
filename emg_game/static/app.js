@@ -3,7 +3,7 @@ import {setupSettings} from './settings.js';
 const $ = id => document.getElementById(id);
 const arena = $("arena"), ctx = arena.getContext("2d"), graph = $("graph"), gc = graph.getContext("2d");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const UI_VERSION="rehab-quest-v22";
+const UI_VERSION="rehab-quest-v23";
 let state = null, token = null, busy = false, elapsed = 0, lastFrame = 0, pulse = 0, lastAngle = 155, errorTimer;
 let stage = null;
 let assetsReady = false, rendererFault = false;
