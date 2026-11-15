@@ -11,8 +11,11 @@ models/*.task
 /REHAB_QUEST.exe
 /releases/*.exe
 /releases/build_manifest.json
-/releases/models/*.task
+/releases/models/
 /releases/legacy/
 # Keep local original archives and inactive model versions out of source history.
 /asset/*.zip
 /asset/4cb38344-257f-461b-8fe2-b90c9682a5cd/
+
+# Private reviewed feature sessions, not source assets.
+research_sessions/

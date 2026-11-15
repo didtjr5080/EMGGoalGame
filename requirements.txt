@@ -2,3 +2,5 @@ pyserial==3.5
 mediapipe==0.10.32
 opencv-contrib-python==4.11.0.86
 numpy>=1.26,<3
+
+scipy>=1.14,<2

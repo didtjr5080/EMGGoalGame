@@ -88,3 +88,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\Build-WindowsGame.ps1
 ## Interface design
 
 The current training interface preserves the original arena background and REHAB QUEST crest, with dark training panels and restrained gold accents. See [design decisions and skill references](docs/DESIGN.md). Close old game processes and launch the executable downloaded from the latest GitHub release.
+
+## Research Ridge/RLS
+
+The default live score remains the existing rules. Device settings include research-only shadow comparison, reviewer-labelled calibration, frozen RLS, AI scoring, and session export. See [usage](docs/LIVE_AI_GUIDE.md), [feature/model contract](docs/LIVE_AI_CONTRACT.md), and [implementation and verification report](docs/LIVE_AI_WORK_REPORT.md). Independent real-device AI validation is pending.

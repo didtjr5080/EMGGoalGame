@@ -39,7 +39,13 @@ def main():
     args=parser.parse_args()
     try:
         root=bundle_root();summary=verify_bundle(root)
+        if 'models/live_ai.json' in read_json(root/'bundle_manifest.json')['files']:
+            expected=read_json(root/'bundle_manifest.json')['files']['models/live_ai.json']
+            if file_info(pose_model_path().parent/'live_ai.json')!=expected:
+                raise ValueError('External AI model differs from this build.')
         if args.verify_live:
+            from .ai_model import load_model
+            ai_model=load_model(pose_model_path().parent/'live_ai.json')
             import cv2
             import serial.tools.list_ports
             from mediapipe.tasks import python
@@ -48,7 +54,7 @@ def main():
                 model_asset_buffer=pose_model_path().read_bytes()))
             with vision.PoseLandmarker.create_from_options(options):
                 pass
-            print(json.dumps({'pose_model':'loaded','opencv':cv2.__version__,'serial_backend':'loaded'}))
+            print(json.dumps({'pose_model':'loaded','opencv':cv2.__version__,'serial_backend':'loaded','ai_artifact_sha256':ai_model['sha256']}))
             return 0
         if args.verify_bundle:
             print(json.dumps(summary,ensure_ascii=False));return 0

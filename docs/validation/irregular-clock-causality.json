@@ -1,0 +1,1 @@
+{"prefix_invariance": "passed", "future_change_invariance": "passed", "stream_batch": "passed", "availability": "outputs materialize when their right interpolation sample arrives"}

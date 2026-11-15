@@ -3,7 +3,7 @@ import {setupSettings} from './settings.js';
 const $ = id => document.getElementById(id);
 const arena = $("arena"), ctx = arena.getContext("2d"), graph = $("graph"), gc = graph.getContext("2d");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const UI_VERSION="rehab-quest-v24";
+const UI_VERSION="rehab-quest-v25";
 let state = null, token = null, busy = false, elapsed = 0, lastFrame = 0, pulse = 0, lastAngle = 155, errorTimer;
 let stage = null;
 let assetsReady = false, rendererFault = false;
@@ -56,7 +56,7 @@ function updateButtons() {
   $("openSettings").disabled=busy || !state;
 }
 function branchBadge(id, value) {
-  $(id).textContent=value===undefined ? "대기" : value===1 ? "유효" : "무효";
+  $(id).textContent=value===null ? "판정 불가" : value===undefined ? "대기" : value===1 ? "유효" : "무효";
   $(id).className=`branch-value ${value===undefined ? "" : value===1 ? "valid" : "invalid"}`;
 }
 function updateHud() {
@@ -91,10 +91,14 @@ function updateHud() {
   const latest=state.history.at(-1);
   branchBadge("emgVerdict",latest?.emg_valid); branchBadge("poseVerdict",latest?.pose_valid);
   if (latest) {
-    $("verdict").textContent=latest.valid ? "유효 반복 +1" : "횟수에 포함하지 않았어요";
+    $("verdict").textContent=latest.valid===null ? "판정 불가" : latest.valid ? "유효 반복 +1" : "횟수에 포함하지 않았어요";
     $("verdictDetail").textContent=latest.valid ? "근전도와 자세가 모두 유효합니다." :
       latest.emg_valid===0 && latest.pose_valid===0 ? "근전도와 자세를 함께 확인하세요." : latest.emg_valid===0 ? "근전도 기준을 통과하지 못했습니다." : "자세 기준을 통과하지 못했습니다.";
-    if(live)$("verdictDetail").textContent=latest.valid?'EMG 활성과 자세 보정 기준을 모두 통과했습니다.':'EMG 활성 또는 자세·동작 시간 기준을 통과하지 못했습니다.';
+    if(live)$("verdictDetail").textContent=latest.valid===null?'입력 품질을 확인하세요. 이 반복은 점수에 포함하지 않습니다.':state.ai?.mode==='ai'?'연구용 개인 Ridge+RLS의 두 분기 AND 결과입니다.':latest.valid?'EMG 활성과 자세 보정 기준을 모두 통과했습니다.':'EMG 활성 또는 자세·동작 시간 기준을 통과하지 못했습니다.';
+    if(live && state.ai?.role==='calibration' && state.ai?.mode!=='rules') {
+      $("verdict").textContent='보정 반복 수집 · 점수 없음';
+      $("verdictDetail").textContent='운동을 멈춘 뒤 설정 화면에서 검토자가 라벨을 확정하세요.';
+    }
     const scale1=Math.max(1,...state.history.map(e=>e.rms1)), scale2=Math.max(1,...state.history.map(e=>e.rms2));
     $("rms1").textContent=fmt(latest.rms1); $("rms2").textContent=fmt(latest.rms2);
     $("rmsBar1").style.width=pct(latest.rms1/scale1); $("rmsBar2").style.width=pct(latest.rms2/scale2);

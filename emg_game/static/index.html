@@ -74,6 +74,7 @@
     </aside>
   </main>
 
+  <p id="aiDecisionStatus" class="ai-decision-status">기존 규칙</p>
   <div class="session-details">
     <section class="telemetry"><div class="section-heading"><div><h2>신호 이력</h2><p>최근 완료한 16회의 상대 신호 크기</p></div><div class="legend"><span><i class="signal-key channel-one"></i>채널 1</span><span><i class="signal-key channel-two"></i>채널 2</span></div></div><div class="graph-wrap"><canvas id="graph" aria-label="반복별 두 근전도 채널의 RMS 이력"></canvas><p id="graphEmpty">한 반복을 마치면 신호가 표시됩니다.</p></div></section>
     <section class="log"><div class="section-heading"><div><h2>반복 기록</h2><p>유효 판정만 목표 횟수에 포함합니다.</p></div><a href="/api/export" class="download">CSV 저장<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m-3-3 3 3 3-3M3 11v3h10v-3" stroke="currentColor" stroke-width="1.5"/></svg></a></div><div class="table-wrap"><table><thead><tr><th scope="col">반복</th><th scope="col">근전도</th><th scope="col">자세</th><th scope="col">결과</th><th scope="col">참조</th></tr></thead><tbody id="log"><tr><td colspan="5" class="empty">완료한 반복이 없습니다.</td></tr></tbody></table></div></section>
@@ -102,6 +103,26 @@
       <progress id="calibrationProgress" max="1" value="0" aria-label="초기 보정 진행"></progress><p id="calibrationStatus" aria-live="polite">장치를 연결하면 보정을 시작할 수 있습니다.</p>
     </section>
   </div>
+  <details class="ai-panel" id="aiPanel">
+    <summary>연구용 Ridge·RLS 보정과 평가</summary>
+    <p>기본 점수는 기존 규칙입니다. AI 그림자 평가는 같은 반복의 예측을 별도로 기록합니다. AI 평가는 개인 보정을 고정한 후 선택할 수 있습니다. 실시간 독립 성능 검증 전입니다.</p>
+    <div class="ai-fields">
+      <label class="field">사용자 식별자<input id="aiUser" maxlength="80" autocomplete="off" placeholder="이름 대신 연구용 ID 권장"></label>
+      <label class="field">판정 방식<select id="aiMode"><option value="rules">기존 규칙</option><option value="shadow">AI 그림자 평가</option><option value="ai">AI 평가 (개인 Ridge+RLS 점수)</option></select></label>
+      <label class="field">새 반복의 용도<select id="aiRole"><option value="evaluation">평가 수집</option><option value="calibration">보정 수집 · 점수 없음</option></select></label>
+      <label class="field">검토자 식별자<input id="aiReviewer" maxlength="80" autocomplete="off"></label>
+    </div>
+    <label class="ai-confirm"><input type="checkbox" id="aiChannels">오른팔 CH1 이두근·CH2 상완요골근 부착을 확인했습니다.</label>
+    <label class="ai-confirm"><input type="checkbox" id="aiResearch">AI는 연구용이며 실제 동기화·독립 정량 검증 전임을 확인했습니다.</label>
+    <div class="ai-actions"><button id="aiApply" class="secondary">판정 방식 적용</button><button id="aiNew" class="secondary">사용자 새 세션</button><button id="aiFreeze" class="secondary">확정 보정 라벨로 RLS 고정</button><button id="aiClear" class="text-button">개인 보정 해제 · 새 세션</button></div>
+    <p id="aiStatus" role="status" class="ai-status"></p><small id="aiCurrentSession"></small>
+    <p>라벨을 입력할 때 운동을 일시정지하세요. 보정용 반복에는 유효·무효가 모두 필요합니다. 판정 예측은 검토 목록에서 숨깁니다. 평가 반복은 RLS 보정에 재사용할 수 없습니다. 무효 예시 수집 방법은 담당자와 정하세요.</p>
+    <div id="aiLabels" class="ai-labels"></div>
+    <pre id="aiReport" aria-label="평가 요약"></pre>
+    <p>세션 저장은 특징·판정·검토 라벨을 이 PC에 저장합니다. 원시 EMG와 영상은 저장하지 않습니다. 보관은 사용자가 관리하며, 세션 JSON 삭제 시 해당 보관 기록을 제거할 수 있습니다.</p>
+    <div class="ai-actions"><button id="aiFinalize" class="secondary">평가 라벨 확정 · 비교 공개</button><button id="aiSave" class="secondary">이 PC에 세션 저장</button><a class="download" href="/api/ai/export">비교 JSON 내보내기</a></div>
+    <div class="ai-fields"><label class="field">불러올 세션 ID<input id="aiSession" maxlength="32" autocomplete="off"></label><button id="aiRestore" class="secondary">현재 사용자 세션 불러오기</button></div>
+  </details>
   <div class="dialog-footer"><p id="settingsError" role="alert" tabindex="-1"></p><button id="closeSettings" class="primary">설정 적용</button></div>
 </dialog>
 <script type="module" src="/app.js?v=rehab-quest-v23"></script>

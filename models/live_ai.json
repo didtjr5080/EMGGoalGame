@@ -1,0 +1,1044 @@
+{
+  "schema": "rehab-ridge-rls-v1",
+  "contract": {
+    "schema": "rehab-live-features-v1",
+    "rate_hz": 500,
+    "filter": "causal-butterworth-sos",
+    "order": 4,
+    "band_hz": [
+      20,
+      200
+    ],
+    "baseline": "first 125 samples median, frozen per continuous block",
+    "warmup_samples": 125,
+    "window_samples": 100,
+    "stride_samples": 25,
+    "max_emg_gap_s": 0.02,
+    "raw_rate_hz": [
+      450,
+      550
+    ],
+    "max_alignment_uncertainty_s": 0.05,
+    "channels": [
+      "right:biceps:RAW",
+      "right:brachioradialis:RAW"
+    ],
+    "pose": "aspect_corrected_2d_v1; absolute trunk tilt; first visible upper-arm reference",
+    "pose_quality": "selected shoulder/elbow/wrist/hip visible>=0.6, finite; >=5 frames, span>=0.8, boundary gap<=0.25s; auxiliary pelvis metrics not required",
+    "physical_sync_verified": false,
+    "protocol": {
+      "start_angle_deg": 155.0,
+      "top_angle_deg": 60.0,
+      "min_rom_deg": 80.0,
+      "max_trunk_tilt_deg": 20.0,
+      "max_upperarm_delta_deg": 25.0,
+      "max_pose_gap_s": 0.15
+    },
+    "emg_features": [
+      "s1_raw_rms_mean",
+      "s1_raw_rms_median",
+      "s1_raw_rms_p90",
+      "s1_raw_mav_mean",
+      "s1_raw_mav_median",
+      "s1_raw_mav_p90",
+      "s1_raw_wl_mean",
+      "s1_raw_wl_median",
+      "s1_raw_wl_p90",
+      "s2_raw_rms_mean",
+      "s2_raw_rms_median",
+      "s2_raw_rms_p90",
+      "s2_raw_mav_mean",
+      "s2_raw_mav_median",
+      "s2_raw_mav_p90",
+      "s2_raw_wl_mean",
+      "s2_raw_wl_median",
+      "s2_raw_wl_p90"
+    ],
+    "pose_features": [
+      "start_extension_margin_deg",
+      "end_extension_margin_deg",
+      "peak_flexion_margin_deg",
+      "rom_margin_deg",
+      "duration_s",
+      "flexion_speed_p90",
+      "extension_speed_p90",
+      "trunk_excess_max_deg",
+      "trunk_excess_mean_deg",
+      "trunk_excess_time_s",
+      "trunk_excess_longest_s",
+      "upperarm_excess_max_deg",
+      "upperarm_excess_mean_deg",
+      "upperarm_excess_time_s",
+      "upperarm_excess_longest_s"
+    ]
+  },
+  "classes": [
+    "invalid",
+    "valid"
+  ],
+  "rls": {
+    "initial_covariance": 5.0,
+    "forgetting_factor": 1.0,
+    "freeze_after_calibration": true
+  },
+  "created_at": "2026-11-15T17:11:31.548469+00:00",
+  "research_only": true,
+  "independent_validation_complete": false,
+  "training_example_ids": [
+    "df34a812872b687232172a43",
+    "88d614ac32e8cb4950f26876",
+    "0bf3015ebaceba5050dbfa4d",
+    "f0bf6fdc80a80bb23c97521d",
+    "e506063e8d15ce63c3c42b1d",
+    "429792eb44d4354f919fd9f4",
+    "6991a4cd0aa21ee1ff092d4e",
+    "de13c3f6627d3fc68d1b0b79",
+    "1a0df3e6b72942d309698a37",
+    "3a6bff4e7233d54f5c01d7c2",
+    "b9dd9565fe726a97cf2e68df",
+    "fb1abd546339f9f72ecd0afc",
+    "898c240a1b7a9e955a7b0982",
+    "6c1ccb9b8ba303960de3aea8",
+    "48c04877838209a74034beae",
+    "7409652f3ceb43435d128e49",
+    "d538a427ee932eb4a728f53e",
+    "ba30bbfede6bc6c282e060e6",
+    "b881e8ffefbe23b091e1a58a",
+    "795e4b47c1d5d416d65e62aa",
+    "e9af2043f7ed43ab843fd09e",
+    "ca6fe5d4dcf36ba98b7ef6a2",
+    "7d19aa0faa65286ba2a44603",
+    "50ce08183ac0be37502de6ee",
+    "661c47f751ab61cab11866a1",
+    "86b7bd281281f7ffe3bb0bbe",
+    "3e2645278c4ee727aed87cfb",
+    "f63fac6305294ea149f89c40",
+    "cdb245354259b6bf4b1e45f9",
+    "07ffe8109ef29882606e2038",
+    "2f4c56dd07e5b9836ba30015",
+    "5a960bb59af2d81d8e2d0098",
+    "ffd4b17f410d27c5bba0eb80",
+    "3d31097b911367333cadde2e",
+    "8843dccd2f514d9c0b7b087c",
+    "8ec08ad38ff700afc2d9bbc8",
+    "dec19ac48ac4bff6123848e3",
+    "9ff63dd886df00a9ea4dbdea",
+    "b0992c0d25bb439b22bbe43c",
+    "409c99a6279915f410644d7f",
+    "0208256dcd93860ab3e3d14a",
+    "ec169ab68bc5a2884103fcc0",
+    "aff628674a1fefd1e706f812",
+    "8d511a17d73d55e66cb7eebc",
+    "6317d0c7fe6b00444ab68d93",
+    "e2f85a4437d9f4962c50fb07",
+    "ff33e54202a56f61a0a79b62",
+    "84c2814f12544cf31bd0da6d",
+    "1103910536acd8346c6b4ce0",
+    "7546d5cd141e7f728f457f69",
+    "9139472e121451b93bee98dc",
+    "3f4d7ce795780296ab169a70",
+    "d3bdf622eb18c0b98019a9d5",
+    "1743fb872926e707bb6ddacf",
+    "21a7b71cec0226c724b7e2a8",
+    "06300388115aa061a623f693",
+    "1ce87db0ed70ed08699b89fa",
+    "3787dfe28de63032a3958b7c",
+    "cc6a5d3821bb8cc817f08d08",
+    "234f2fd9aa621e3e4da6e752",
+    "be7eca0a2933c7905911aaaa",
+    "404fe19d382d8d49e5cadd6a",
+    "815aa24db204be05b61def3e",
+    "c41c6e2f0c387f4e7d6e7a9e",
+    "0c4f3c266e7f36e48b3296e4",
+    "36c9390fb20a57a3b603d86e",
+    "904cc8196d0f26fffc9a26c7",
+    "c6983699c9760bb193bbcf5b",
+    "9858bdd1e13c162901332363",
+    "5e8153ff1b6939a216481cf6",
+    "d50458b7fafa852490e61e17",
+    "043592f97e5ba5ed8e58793b",
+    "85e5c17f1102ed5177485700",
+    "d0100a7f53a45e672a42b911",
+    "7cd086a779a83df6292c1c53",
+    "82b1b43fd15095c1e43203a4",
+    "7c038addee3c574f6a112edc",
+    "67757dad18f19bc4c6f21859",
+    "edf582f349e01a2dbb385c55",
+    "2fae37d5c74f73d9ff4cab1e",
+    "9d58ccbe14f8dfe31d63a333",
+    "00bce51c25dab16610468d9e",
+    "917fd269493c77a1bdc26b2e",
+    "5fe29dd7e800580d9a5cfefd",
+    "39ccc533af6e95906490e1ea",
+    "3cff52a33f3f873f43d138a5",
+    "6e8bdeba4d31277ed4e6f146",
+    "42e0c5c0cdc8fdfc9613ed7a",
+    "efe0976e20690657498b31eb",
+    "760c031bd1eea8a73d45339f",
+    "5243fc1ba0f10b9c5e2c1b0d",
+    "80ee99a45ada0dafbef9cdaa",
+    "ae474d116dabce70811a8d9f",
+    "8aafa4800f0d6a4641b53013",
+    "4d50af5e171bb37c947eea06",
+    "2334dc211a8249d451c5ede3",
+    "f4fa616554c625df05cc2b30",
+    "0816ce9f4b29b59d1f0cb55d",
+    "07cee748fa11beadf6b14b8e",
+    "7f6c589be3e54570c1f59987",
+    "712f71aeba3c8d792a82b5cc",
+    "295f40395b5583ed0c5d03fa",
+    "91c55f7dbb5d0a52d41815d9",
+    "3c31e6d41902c58d3bc51d0b",
+    "fcf9b0648f540d1935bcf727",
+    "6dac46c868082a1dc2c43458",
+    "1d4b00296ce82ad1e6f609ae",
+    "eb466efdf1fda8ad15dbdb24",
+    "02a13dd027964bf918856832",
+    "95f573c284c3d796e4b13907",
+    "6358ef96bafef2b43a7980b2",
+    "495901928fc590c4c3495a0a",
+    "705c5eb9d5a8ab1f10258450",
+    "7403998ec576dc07b639a47f",
+    "71d08248ce4e62c7986271ae",
+    "6ce92564deea914d3bca148f",
+    "6852cc5aa8981c3aa7e9d40e",
+    "611c487eacd55e245f0d77db",
+    "281377cbc7466b0d608e64ab",
+    "9e06a5c590eb2d658cd55f80",
+    "f9d4e382a565186e70203dc2",
+    "701fd846524c79661433fcf8",
+    "9a267eef5b9eaa925a804d90",
+    "333801175ec2c5e81fba4bb9",
+    "8ef2a5db5781c9568f504317",
+    "1f1e32a451fa6abc126cc0ba",
+    "246764ba54ef8f9fc80196d5",
+    "557e73a14932aa660d55d1c6",
+    "77adbe7c0e72b71e6cc703cd",
+    "1d14d1a18e8107f77242e637",
+    "2498aae672e9119663d99c60",
+    "8450115a4628cbaddcce5ce9",
+    "a73075489e538b9d333e49fb",
+    "32d44a0f22af6c4c2c846a57",
+    "8f47945b50ba3645ab5041c6",
+    "acca7f0965e5f7de9c6ec5a3",
+    "c8362c8bdd0161d625770208",
+    "249f10e33c15c0dede1c9fa2",
+    "f9766654aa03ff5684fc1702",
+    "be7e45e45fab80017ffb9067",
+    "1e8bd27437dc4c00325d6df3",
+    "239687ea325bcce65f49a70a",
+    "6c46f3dd9ed54d320e8e0bed",
+    "91e520c5ffecbbaa592c4c52",
+    "48e860c2789b882485b13b92",
+    "5a64bee2c9e726b7af558728",
+    "9ba88cc07952e8fbe2e04937",
+    "b5dec1f00ad62639c118f977",
+    "e30c32cce648674d55f92664",
+    "01b81ebe0658d40e5e639818",
+    "51dc56af98d3450a2abd6f37",
+    "86e85159ebebc7030cf17a10",
+    "f9e5eff5347abc850da53ecc",
+    "d2e9bd103586880d07772e86",
+    "14d852ac3d2ce6bf037999dd",
+    "45f93ca58747d7ee9a1f2223",
+    "9f89c26406ebec92311d4357",
+    "781238511b157ffc0000c0d3",
+    "185bab0faf57bd705fa54be9",
+    "2fe24eaf83e9a654751dc81b",
+    "ada5d0edbd54bb7ec897efb7",
+    "5c7d96bee8caf1c9d2aa9948",
+    "271a176237716bb52a158e0d",
+    "24c4907fcaed0b9cd8532503",
+    "6f8ddfee271f2eae14bf9ec6",
+    "e2fe53dfd19c7aa40b24aa33",
+    "1792558f08c4c662ecaf55d8",
+    "4784cd6223e7f289ba66d229",
+    "ada25ddb58b25397afc90502",
+    "e958407e99a6c62d38219edd",
+    "0c70aa0702cbee6964bb90f6",
+    "15ddda3f8d8b269e3195f04c",
+    "1bb1b1e19437a12257751d5a",
+    "1d8839e10b7ec9bb3e89e482",
+    "341ee157fd717b4fbd51a750",
+    "39d056ae1bb0879c01feb292",
+    "5d246985365a5cc6b485ab40",
+    "6b19a1c84e82c68519ffa82e",
+    "714d70441821384ecd9934e1",
+    "919e7367dc5df2841981b241",
+    "981a7dee7ce486f379210360",
+    "b00b15e7c894fff8c9e0c31f",
+    "b02ae2667d822b6ec802a766",
+    "c0455b117b8101f5621a5973",
+    "c0be880a9b70dbd809c2e883",
+    "c540d4bd4ae71806bb6a7ead",
+    "c98562ba6343e744db23fc19",
+    "cb7042c89fe89ee14495b2c9",
+    "d52eeabf1e0c33c0076bf159",
+    "db470d0234111176e5b9e573",
+    "e226b0bbccc5035a64f276e9",
+    "f2e51ddcc141b4a3326d99f5",
+    "f3b48a92f7f22c49618782a7",
+    "0e05881157c2fd28eb2e6ea9",
+    "0e4d15d95ba6cd01fadcb077",
+    "1033db9bfb03e3db40ebdfe6",
+    "1c420847e5af281c452d2f01",
+    "2402a8a0796e7442edffb9a5",
+    "2bac992815fd81f33457ebe6",
+    "36f732448bb7384d00feb8f3",
+    "41ecfc38aae548589e110b31",
+    "4d9e0e844ad8f7e2a3bf269b",
+    "4dda810a1217d1135658be72",
+    "538ebf471df10d3a8d20efbd",
+    "5ac42a3932602f0de2b9aee7",
+    "6475368783405810feca12fd",
+    "6c291af37e219733887564b8",
+    "74094f688b8785345b14de5f",
+    "76a9e77370005d9a415c67e2",
+    "98b24f11a7b8a375703090c0",
+    "9dca443b598fc10a3cbbf6cb",
+    "a86d09d107b217673a698e45",
+    "c6e10836f04515778efe4ad9",
+    "ccf8db6d9a5a2d61b068db18",
+    "f69040f0918df422f766c327",
+    "f6c1156917d56e00ee50c3b0",
+    "0014d80b5048888956e680d7",
+    "019987f4e6835f4a29170b0d",
+    "037d2e722a05b801a73387e9",
+    "03928748cf5ea860e3daa1e2",
+    "049804999178341cb6df7c8b",
+    "06f87a6ae37ec6612cf7ca25",
+    "120a5eb2d8deac264768b4da",
+    "19b781e990e30f77b834896d",
+    "1e1f3da7ade3ff2df37c3098",
+    "21c2fcaa1eb85986872db226",
+    "2c997d691c6a5a56952d72fd",
+    "2cda638d7454a3d5daabe2ab",
+    "2d31e72085ab43e354069f4e",
+    "309a904a7166e87650d7299f",
+    "34232adbe22d64b3a5dc8e15",
+    "38a93e479b4fc99bdf2724cb",
+    "3a592c569b41b42545816bec",
+    "481d81543378bb20cdd08e08",
+    "4bb5d0c77a6755ad21be6b66",
+    "4c30a4e7011750dc33d62c23",
+    "4db37f066556bb9fdc0eabba",
+    "51a032207372132571f23cce",
+    "5b33e8738cd7605393092b6e",
+    "5b5e2ce8e3c8df330461fe67",
+    "63d46d4b24420926ad419b21",
+    "6900bc81316a685ac1bce980",
+    "6e323943ab82063711a19af6",
+    "71a7288c3dac99e4ba0dd041",
+    "731bdb60fbcf82c8dbd4e09e",
+    "7ddc7e25b813407791364c9b",
+    "7f916216b8d7314af256541f",
+    "8071a62fc546ddfdc3abd7b2",
+    "809650b7eeb7bbc3b1f0cd73",
+    "833e5f1b9335c341fd0bc47b",
+    "8b03bfe3dffeac72b7fb838e",
+    "90939a94333790bcd2a5d15b",
+    "91b956cc7ada9eb99cc8830d",
+    "a5f794c07a4eaca94b34ffe2",
+    "b7f7a46d5fbc8d5e18bfe0d4",
+    "b95ad8dd227c22b07fbbc0ac",
+    "ba3a2ac1266994a78f0088fd",
+    "bef9291bdc249dcf3c932c55",
+    "cf2eca6cd67b4278bc7ff26a",
+    "d5562ef3b9568985a6f5e122",
+    "d774d434ba56107d3c07092f",
+    "d8de01d82f56d4c3cbfc7f6b",
+    "e6785d7d0813f9a873d25ae9",
+    "eaa1c4de555e97993661bc2c",
+    "f058f68d5bb1d26561627a7f",
+    "f422f2617961fe935779f6e9",
+    "f85702b67a5c7168e4feb5f7",
+    "f947de9e5c0ffe3b4733f447"
+  ],
+  "training_groups": [
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P07",
+    "P08",
+    "P09",
+    "P10",
+    "P11",
+    "P12",
+    "P13",
+    "P14",
+    "P15",
+    "P16"
+  ],
+  "excluded_calibration_ids": [
+    "20ce7c88e19d9a9b75f90cc9",
+    "34ce4dde6d12d73ce605adb2",
+    "c4ac0b60e0e271787fe7b9c3",
+    "2e1cc94fd48e23d2b4a7c801",
+    "24a2c3050dcc024a1b909975",
+    "2929f8b6ff230cc844d09579",
+    "88f1a45bf105f239c6d0debf",
+    "33d43eaf7287ab584103e29f",
+    "ba16380b62a04bf7323ac760",
+    "59c1f50c44086c03db832ad3",
+    "4c65bedd12e2b9f72c521859",
+    "4325bcfa7b1043c2018832c4",
+    "edf8f38d4c5d124e2929305a",
+    "5a08c58012e39d69feb48fe6",
+    "628038b6df1a2802d7daf8e6",
+    "826dd38efdd7ea19d1512181",
+    "a03c2e17818258b4aec6b2fa",
+    "589c69143903155640fc7da6",
+    "35037a2cf82c07b4760b5f50",
+    "72d5beba9f9f0d6c23bf7e9a",
+    "76c4b5b95d061ec7baceec24",
+    "227396022f1fc3c909368f29",
+    "8cf0fffe2bd1818a2c867391",
+    "e57eb7858192ff517abe9e9a",
+    "9bdceeae31a8985270d3b277",
+    "165e936c892f613a0d2dbcd6",
+    "402277b400a1e384d2c1c31f",
+    "04b4994fb5c420a1ddded434",
+    "3183a5278cac5dceb41941e0",
+    "7e63ae8196aca7b742bcbaa8",
+    "4adecd16a67dbfc2695e5319",
+    "1d3ca1128819f363389712d3",
+    "bcfba0309f023592183997c0",
+    "8f51aaf995d41bf4bd54581d",
+    "cb23494db41176347f250ff8",
+    "2de868139d30315550875c81",
+    "d25c9146825926cea1de6677",
+    "e843b2c3a363c546ea82403f",
+    "391136e073821fcd72e54fa2",
+    "137563b7a9f4f3ff8c806a1d",
+    "f4065816c5bb4bab9f0b432d",
+    "70079b3f2a22b1c94f66b13f",
+    "5c0eb2e90b8591c4b6c329b5",
+    "d017625d513aca3fc0ab9dde",
+    "7cb49334dfbfcfa79e8db9a7",
+    "3e9f124540dabf32f5b85daf",
+    "613b1e1d7ba258e02f772fe4",
+    "421189bdb05b14521d73cc05",
+    "a1786690c500e9da7dcf6ffe",
+    "30fddf88ae33bd6530566e40",
+    "2403e09afcecbf875d81a9e9",
+    "c0d5e55ed4d39411393c8b7f",
+    "05d046d34c107f207266d96e",
+    "3427e38912e7ce56d2e61173",
+    "871f61837fc8015463674b34",
+    "290e925ef528ad5d8d93730a",
+    "8489ae2c07228813d0afca01",
+    "95445ac83638321126760fd7",
+    "2d8b926ce7fc1048a5d79510",
+    "d529c844d81dc67ffa2bd238",
+    "fd45aa8ec9f89dc2b675084f",
+    "1b632e64369ae58e6e1ca869",
+    "4b82c28119b400b251712477",
+    "a21c6e47f02c7367b818ed93",
+    "60da394536f5e79641f4e56c",
+    "525ad959cdff5fabe2182a25"
+  ],
+  "protected_groups_excluded": [
+    "P01",
+    "P02"
+  ],
+  "label_sources": {
+    "auto_provisional": 167,
+    "assistant_review": 101
+  },
+  "source_hashes": {
+    "E:\\Develop\\EMGtrain\\results\\personalization_four_modes\\motion_pose_rls_20261111T173029_952114Z_28087090\\experiment_plan.json": {
+      "bytes": 20381,
+      "sha256": "0c35bca870be36b1a94e3e197fd6cbf15a0739c21de2511327d7e51ccdc63c09"
+    },
+    "E:\\Develop\\EMGtrain\\results\\personalization_four_modes\\motion_pose_rls_20261111T173029_952114Z_28087090\\development_labels.csv": {
+      "bytes": 151222,
+      "sha256": "4b978845c7f918981561c52096691659fdb58d396b265ade7092b16a9433738a"
+    },
+    "E:\\Develop\\EMGtrain\\results\\personalization_four_modes\\motion_pose_rls_20261111T173029_952114Z_28087090\\offline_roles.csv": {
+      "bytes": 157476,
+      "sha256": "e4605dd23ec4b46be876509d0f31e98d8f0b19fc715490fa17c8724c99aab093"
+    },
+    "E:\\Develop\\EMGtrain\\results\\personalization_four_modes\\motion_pose_rls_20261111T173029_952114Z_28087090\\oof_predictions.csv": {
+      "bytes": 1240782,
+      "sha256": "bf54a0369eff03dc9d13fedc01d8520ca2d4a69f76e64d52017509b79078c7d1"
+    },
+    "E:\\Develop\\EMGtrain\\results\\harmonized_preprocessing\\prepared_reviewed_20261111T163756_269432Z_c35353e0\\X_emg_features.csv": {
+      "bytes": 172744,
+      "sha256": "6e0eebd96b77bd7f4cd7cf3c8783b07d2b56e26b02f01a8a8a1d4e25b89e4931"
+    },
+    "E:\\Develop\\EMGtrain\\results\\personalization_four_modes\\motion_pose_rls_20261111T173029_952114Z_28087090\\X_motion_features.csv": {
+      "bytes": 79904,
+      "sha256": "aac4c0ee6b8826c1e81e2bccfabb1387b3f782b6fc656388f1a7f0f783a82a37"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(정답 후보)\\이근모2\\metadata.json": {
+      "bytes": 5529,
+      "sha256": "6bc6709c8840d8aee9c680d20b986bf437a92f865100c83f6f4c5e8444b9ab91"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(정답 후보)\\이근모2\\samples.csv": {
+      "bytes": 1704391,
+      "sha256": "6c7e2728b50795d6a5381aeffa209c4389c6c48dc8e184431b6c2daeb297a728"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(정답 후보)\\이근모2\\labeled_samples.csv": {
+      "bytes": 11221674,
+      "sha256": "64ad886591999f0fb0c25bc5c1a1081d9dc05dc40331c759b5819e59ac1bd477"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(정답 후보)\\이근모2\\pose_metrics.csv": {
+      "bytes": 285289,
+      "sha256": "96076e2f602fc47fc5994ab9f9123c0d0654d548e3531b88093520623619d3c8"
+    },
+    "E:\\Develop\\EMGtrain\\data\\태신이형 정자세\\M_20261105T081029_eebaf1c4\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "15b61771210202bcdbba2a3f0fe308b61466adbb7e54e212d84d283f418f6a98"
+    },
+    "E:\\Develop\\EMGtrain\\data\\태신이형 정자세\\M_20261105T081029_eebaf1c4\\samples.csv": {
+      "bytes": 1558172,
+      "sha256": "6b1b5733e8dd94b5e258b1cee0dd76abcd00709952a0406637da672c22667458"
+    },
+    "E:\\Develop\\EMGtrain\\data\\태신이형 정자세\\M_20261105T081029_eebaf1c4\\labeled_samples.csv": {
+      "bytes": 10270563,
+      "sha256": "90487a984275d311bbf263ae12d92ce40957ad00a9390472298590594c9dd208"
+    },
+    "E:\\Develop\\EMGtrain\\data\\태신이형 정자세\\M_20261105T081029_eebaf1c4\\pose_metrics.csv": {
+      "bytes": 260804,
+      "sha256": "3c6729f65f281a500d656a1339915bbb7ac6f2f57e3cc346f0dae28b271e08e6"
+    },
+    "E:\\Develop\\EMGtrain\\data\\태신이형 오답\\M_20261105T082026_5b53f520\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "c7fc3d69570931a8d609fdf58fe92c334bf6fc6b56e328ee2ea10eeeaef86509"
+    },
+    "E:\\Develop\\EMGtrain\\data\\태신이형 오답\\M_20261105T082026_5b53f520\\samples.csv": {
+      "bytes": 1592992,
+      "sha256": "87634f397ae0fe4460fae85b19f91a7010ba500d17447d67b6f9694bfd98e9c1"
+    },
+    "E:\\Develop\\EMGtrain\\data\\태신이형 오답\\M_20261105T082026_5b53f520\\labeled_samples.csv": {
+      "bytes": 10544039,
+      "sha256": "0b3f8889f2db854beef9112470c69cc51d523b69c773f5cdf78b62e5c378bf57"
+    },
+    "E:\\Develop\\EMGtrain\\data\\태신이형 오답\\M_20261105T082026_5b53f520\\pose_metrics.csv": {
+      "bytes": 266463,
+      "sha256": "24fcd27dd083f99191c1935adddd8b9d0f3f0c3c1c9f7dfaec5563b5171dd8b3"
+    },
+    "E:\\Develop\\EMGtrain\\data\\태신이형 오답(판정 불가 포함)\\M_20261105T083146_bf55755f\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "49d7c5f99a678ccd3170386376186d6c2b743af5788dec5e51e8cba1e67ae751"
+    },
+    "E:\\Develop\\EMGtrain\\data\\태신이형 오답(판정 불가 포함)\\M_20261105T083146_bf55755f\\samples.csv": {
+      "bytes": 1611906,
+      "sha256": "7648e62233cc8a6799ea2605a26bf430c2502fb7ec5138b958e8a691176517c5"
+    },
+    "E:\\Develop\\EMGtrain\\data\\태신이형 오답(판정 불가 포함)\\M_20261105T083146_bf55755f\\labeled_samples.csv": {
+      "bytes": 10667966,
+      "sha256": "72af4757e21fdf02a2722e34aa9c9849c4647d874cad4acb1994b0a20b35cae4"
+    },
+    "E:\\Develop\\EMGtrain\\data\\태신이형 오답(판정 불가 포함)\\M_20261105T083146_bf55755f\\pose_metrics.csv": {
+      "bytes": 265306,
+      "sha256": "61d2cb48c98b4c2015b52384f16dcb6cb7bc4acc13882c73dce7a31d68af0bba"
+    },
+    "E:\\Develop\\EMGtrain\\data\\유준혁(유효27,무효5,판불3)\\M_20261106T041713_717808f9\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "6a41c99af4723d918a44fe533de12798a0ce757bb4655b301dd58f47817d3208"
+    },
+    "E:\\Develop\\EMGtrain\\data\\유준혁(유효27,무효5,판불3)\\M_20261106T041713_717808f9\\samples.csv": {
+      "bytes": 3963142,
+      "sha256": "9b1576fff5c593240d70dba0e7d86e103019a11f01d3bf425f1746ebba0ae085"
+    },
+    "E:\\Develop\\EMGtrain\\data\\유준혁(유효27,무효5,판불3)\\M_20261106T041713_717808f9\\labeled_samples.csv": {
+      "bytes": 26179534,
+      "sha256": "b8e2de442a37464d63a2dbcbb939e5cae9e9088c48eb094ecfdb794730d2edee"
+    },
+    "E:\\Develop\\EMGtrain\\data\\유준혁(유효27,무효5,판불3)\\M_20261106T041713_717808f9\\pose_metrics.csv": {
+      "bytes": 648730,
+      "sha256": "ac8ffed94db29cf8841e3082accecf425a858616aa1fdec44313ddcacef2c56a"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(유효18,무효1,판불1)\\이근모1\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "b30278cc152e8cee2aae397cacb6af3e300db41556e6f1f3efb3a595e29d4de6"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(유효18,무효1,판불1)\\이근모1\\samples.csv": {
+      "bytes": 2646690,
+      "sha256": "c5182568ba16dc974588d1805dbf52b945f78cf79acf0f1584f78f8bd7849f7c"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(유효18,무효1,판불1)\\이근모1\\labeled_samples.csv": {
+      "bytes": 17534603,
+      "sha256": "0889fa7b39ee91ba5b1cb3f3bad0562801328217be65f3ad8f7ef6c3a0b23c9c"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(유효18,무효1,판불1)\\이근모1\\pose_metrics.csv": {
+      "bytes": 436859,
+      "sha256": "ae2963df826bbea8cd55d21a07bd9bd2ebdd5e84b6f085bdc9fff09a2d08f640"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(오답 후보)유효1,무효28,판불7\\이근모(오답 후보)\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "0d851f1781dae3879c0393271e4162c79431de89b1f27a9535966278c10d06f1"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(오답 후보)유효1,무효28,판불7\\이근모(오답 후보)\\samples.csv": {
+      "bytes": 3347067,
+      "sha256": "c06f967cf7ee101f9024d3eecd0a401990c5313274ce3e629dcd2500743e0236"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(오답 후보)유효1,무효28,판불7\\이근모(오답 후보)\\labeled_samples.csv": {
+      "bytes": 21505706,
+      "sha256": "cdc68468fef703171e97dfdd0aa53a6a759660a2588e7386ce8b3a25014f0f9e"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(오답 후보)유효1,무효28,판불7\\이근모(오답 후보)\\pose_metrics.csv": {
+      "bytes": 519405,
+      "sha256": "7bb3e434b9c7229058647f1b7de9de2c1c9148ef3316db029c9efcc901790c39"
+    },
+    "E:\\Develop\\EMGtrain\\data\\임제혁(유효14,무효8,판불10)\\임제혁\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "2a9f505584ca7b35289e5b09a1ee202f0d55a0fc428d8736a42121e7cf8736ec"
+    },
+    "E:\\Develop\\EMGtrain\\data\\임제혁(유효14,무효8,판불10)\\임제혁\\samples.csv": {
+      "bytes": 3608301,
+      "sha256": "ddb7913e2e589859d5ff0b015784ba007edf62c6f15c708b91b55780a1f0d1db"
+    },
+    "E:\\Develop\\EMGtrain\\data\\임제혁(유효14,무효8,판불10)\\임제혁\\labeled_samples.csv": {
+      "bytes": 23652104,
+      "sha256": "a4fe59bbe889a1e7428130094757423a341fd46673b79864edd41d1f473c3f80"
+    },
+    "E:\\Develop\\EMGtrain\\data\\임제혁(유효14,무효8,판불10)\\임제혁\\pose_metrics.csv": {
+      "bytes": 584446,
+      "sha256": "17ff20d585c3a028286196baab93f6ee5ece4a0a92dc59e11a4e56c10b20ffed"
+    },
+    "E:\\Develop\\EMGtrain\\data\\천현석 형(유효16,무효2,판불2)\\M_20261106T050019_a292f35f\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "fdaffb42ea979805f5b03681f60f76ff3abe6ace248fa3ea29d38579b605b477"
+    },
+    "E:\\Develop\\EMGtrain\\data\\천현석 형(유효16,무효2,판불2)\\M_20261106T050019_a292f35f\\samples.csv": {
+      "bytes": 1895733,
+      "sha256": "5c0e55be7b78457d048cf2bca5abadd59fe0ef5e5fad555231c70d8b69d26bef"
+    },
+    "E:\\Develop\\EMGtrain\\data\\천현석 형(유효16,무효2,판불2)\\M_20261106T050019_a292f35f\\labeled_samples.csv": {
+      "bytes": 12440046,
+      "sha256": "4b9c6e72181827bc9867bf4ef4477557239453bc8a969af81594b3e4f8a8c0c4"
+    },
+    "E:\\Develop\\EMGtrain\\data\\천현석 형(유효16,무효2,판불2)\\M_20261106T050019_a292f35f\\pose_metrics.csv": {
+      "bytes": 309252,
+      "sha256": "0a424941161383754cef178ab39d0459af11941b621606ebd82946309b9d4705"
+    },
+    "E:\\Develop\\EMGtrain\\data\\최형은(유효23,무효4)\\M_20261109T020751_9be30437\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "d77646c852caef4fbefd523eb83d01b9da0e39cbf64fbd508e9fb87fb8f38cf2"
+    },
+    "E:\\Develop\\EMGtrain\\data\\최형은(유효23,무효4)\\M_20261109T020751_9be30437\\samples.csv": {
+      "bytes": 2661686,
+      "sha256": "aa25a4811625c80f996a69e771569b98269bad65e4b22dc6f87ac4f42c08284a"
+    },
+    "E:\\Develop\\EMGtrain\\data\\최형은(유효23,무효4)\\M_20261109T020751_9be30437\\labeled_samples.csv": {
+      "bytes": 17520887,
+      "sha256": "3c56deaa2d2b7f9f2b5623585872d0038375ebd32247292430e2ab2c3b234371"
+    },
+    "E:\\Develop\\EMGtrain\\data\\최형은(유효23,무효4)\\M_20261109T020751_9be30437\\pose_metrics.csv": {
+      "bytes": 437343,
+      "sha256": "255fe0472317b9b0cd03f1b885f751b115d97909ef21decab997b09cd59ce64f"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이승민(유효21,무효9,판불2)\\M_20261109T032430_a9aff8f6\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "facb4d267d82109d14b4d92846cada670743dc45058f702c75c2a7bca08e30f4"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이승민(유효21,무효9,판불2)\\M_20261109T032430_a9aff8f6\\samples.csv": {
+      "bytes": 3547845,
+      "sha256": "a8dc8de1a68911f08c68d849603dc53b7ef91d32eb78f379d689fa70e161b3a6"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이승민(유효21,무효9,판불2)\\M_20261109T032430_a9aff8f6\\labeled_samples.csv": {
+      "bytes": 23868296,
+      "sha256": "fb004cf758a4c927962de890237f7f7575acea9f8d1861cbad876bd90888bdb3"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이승민(유효21,무효9,판불2)\\M_20261109T032430_a9aff8f6\\pose_metrics.csv": {
+      "bytes": 599287,
+      "sha256": "f6a7984c6537fc6bab34be0a086683de8719bf7a766c18e6ad11cfa226897684"
+    },
+    "E:\\Develop\\EMGtrain\\data\\허주영(유효17,무효2,판불1)\\허주영\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "dd3e139b81544a453456ea77349936132d73e5ed56ca576c47514f444b179e46"
+    },
+    "E:\\Develop\\EMGtrain\\data\\허주영(유효17,무효2,판불1)\\허주영\\samples.csv": {
+      "bytes": 2799490,
+      "sha256": "0a3f1f407de38245d1dad30ad642f45898e73d289a7f6c55bf4286369139db80"
+    },
+    "E:\\Develop\\EMGtrain\\data\\허주영(유효17,무효2,판불1)\\허주영\\labeled_samples.csv": {
+      "bytes": 19148797,
+      "sha256": "35abb84a2acd3b0adc2ed3a06aff4df466b4165f8b86bd4b16bc82bbc9c5bf0e"
+    },
+    "E:\\Develop\\EMGtrain\\data\\허주영(유효17,무효2,판불1)\\허주영\\pose_metrics.csv": {
+      "bytes": 476224,
+      "sha256": "1b7d5f03ab2125d898e757ba843dd2261d8d2214f94dda1243821d728654b8e6"
+    },
+    "E:\\Develop\\EMGtrain\\data\\조환희(유효0,무효10,판불2)\\조환희\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "57b44a0b15902f42719da2b8f1e8bf306c3e8c39e83112efb06b9c2c636359bf"
+    },
+    "E:\\Develop\\EMGtrain\\data\\조환희(유효0,무효10,판불2)\\조환희\\samples.csv": {
+      "bytes": 2013495,
+      "sha256": "103e159381b3ba27e9440be945cea85ee10e95cb0b6a11121f7b355687dedfbb"
+    },
+    "E:\\Develop\\EMGtrain\\data\\조환희(유효0,무효10,판불2)\\조환희\\labeled_samples.csv": {
+      "bytes": 13191563,
+      "sha256": "a382d11314ba72f313df36d53a75dbd51610a38f028ead7e9551af50366bc5fe"
+    },
+    "E:\\Develop\\EMGtrain\\data\\조환희(유효0,무효10,판불2)\\조환희\\pose_metrics.csv": {
+      "bytes": 325999,
+      "sha256": "46f9fb5ae9bec7ef8c05f56c5e40977052ad55e6385c7640bdbc983dbc3ae77c"
+    },
+    "E:\\Develop\\EMGtrain\\data\\임종환(유효5,무효1,판불17회)\\임종환\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "d6dcfa52c6fbf0d3a8655975df0830300c1cf55f14263a894c05c71058ecee4e"
+    },
+    "E:\\Develop\\EMGtrain\\data\\임종환(유효5,무효1,판불17회)\\임종환\\samples.csv": {
+      "bytes": 2673295,
+      "sha256": "a42c49509c1e560ee2f125892d59c3ef9f5bcefd913ee16c2a445ca63cd3be47"
+    },
+    "E:\\Develop\\EMGtrain\\data\\임종환(유효5,무효1,판불17회)\\임종환\\labeled_samples.csv": {
+      "bytes": 17743646,
+      "sha256": "dddfca2b7cef3d55f8c375b6420d4df5e308bac5cac9ffb8f396385c92e35c26"
+    },
+    "E:\\Develop\\EMGtrain\\data\\임종환(유효5,무효1,판불17회)\\임종환\\pose_metrics.csv": {
+      "bytes": 425799,
+      "sha256": "56d47720f0fe71011775e3029470ce6daa71480cae6da454bd1c06bfdaa5931e"
+    },
+    "E:\\Develop\\EMGtrain\\data\\박제하(유효25,무효6)\\박제하\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "007124cbd520e5e2e5a7bca74fa4284ef4c9199728f7b0308c828745be4c4812"
+    },
+    "E:\\Develop\\EMGtrain\\data\\박제하(유효25,무효6)\\박제하\\samples.csv": {
+      "bytes": 3068448,
+      "sha256": "5eeccf534bcf562c95a47240d48c648b2b5c0b2ddf4c3c2b7aa84e12710d5d02"
+    },
+    "E:\\Develop\\EMGtrain\\data\\박제하(유효25,무효6)\\박제하\\labeled_samples.csv": {
+      "bytes": 20545342,
+      "sha256": "9240216461f38805bb2817474003e7f1d89eff3fc36c5532bc27f373449340f2"
+    },
+    "E:\\Develop\\EMGtrain\\data\\박제하(유효25,무효6)\\박제하\\pose_metrics.csv": {
+      "bytes": 503382,
+      "sha256": "2fafdd7453811679b17df1fd606b74c51aec0eb92d1a4bf67a9ec400551771a0"
+    },
+    "E:\\Develop\\EMGtrain\\data\\최효찬(유효35,무효2,판불3)\\최효찬\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "f692258eea11b725db64f8202fa846846203689fcedabe4bf0b20a032683e12e"
+    },
+    "E:\\Develop\\EMGtrain\\data\\최효찬(유효35,무효2,판불3)\\최효찬\\samples.csv": {
+      "bytes": 2846330,
+      "sha256": "8b45aff9f10d1aabee5a987f599c428a56b8f4e599ea16e93af73c6cc4b5c692"
+    },
+    "E:\\Develop\\EMGtrain\\data\\최효찬(유효35,무효2,판불3)\\최효찬\\labeled_samples.csv": {
+      "bytes": 18510148,
+      "sha256": "287eb3bd57e936cd44de13265ea1ad325b98353a10c5bc911075380ef1ca2e18"
+    },
+    "E:\\Develop\\EMGtrain\\data\\최효찬(유효35,무효2,판불3)\\최효찬\\pose_metrics.csv": {
+      "bytes": 463525,
+      "sha256": "17e4c95115e2f73fb9ec2130b4def9b0a9cc796ded3dc9066cd57c2fbc665893"
+    },
+    "E:\\Develop\\EMGtrain\\data\\김승호 형(유효15,무효2,판불7)\\김승호 형\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "8a853ece96d717935fc6b68dd384f199ee98cad29918f0e65c501dc4e914f5d6"
+    },
+    "E:\\Develop\\EMGtrain\\data\\김승호 형(유효15,무효2,판불7)\\김승호 형\\samples.csv": {
+      "bytes": 2592087,
+      "sha256": "e963dea6e8d037379072d479cb83c9768ee8b00c5ddc222e40c80927f9f23d0c"
+    },
+    "E:\\Develop\\EMGtrain\\data\\김승호 형(유효15,무효2,판불7)\\김승호 형\\labeled_samples.csv": {
+      "bytes": 17203446,
+      "sha256": "fb837c4e681007ac974481e35d86cbb72c24f2409d63d49890d7e5b8d0a844fb"
+    },
+    "E:\\Develop\\EMGtrain\\data\\김승호 형(유효15,무효2,판불7)\\김승호 형\\pose_metrics.csv": {
+      "bytes": 422041,
+      "sha256": "425483fd998f0e2bde3cd6311a5a32965f4751ee5f2fa80530215dad39a3115b"
+    },
+    "E:\\Develop\\EMGtrain\\data\\지종한(유효14,무효11,판불28)\\지종한\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "da03d656b3feb83f03574e940ce037ef248549c3f6c562b39319d718afa36716"
+    },
+    "E:\\Develop\\EMGtrain\\data\\지종한(유효14,무효11,판불28)\\지종한\\samples.csv": {
+      "bytes": 3804573,
+      "sha256": "d86b0c22bdac81915becc93ede808cd01d26defef834f49a6ddd7a978d3b8bac"
+    },
+    "E:\\Develop\\EMGtrain\\data\\지종한(유효14,무효11,판불28)\\지종한\\labeled_samples.csv": {
+      "bytes": 24653359,
+      "sha256": "eb060eb813027effcc9f3f05a40e9c101abb52779d195fa81436b2070c939513"
+    },
+    "E:\\Develop\\EMGtrain\\data\\지종한(유효14,무효11,판불28)\\지종한\\pose_metrics.csv": {
+      "bytes": 619935,
+      "sha256": "b34f137e400d6c752d72fa3c8bb7bd65d161cd7df7422b21f15655825870598c"
+    },
+    "E:\\Develop\\EMGGoalGame\\emg_game\\ai_features.py": {
+      "bytes": 8764,
+      "sha256": "ddf539dfb71fd4fd195ce2bc43e4f3b5842e1c1dbde3a61c3e445024e6478876"
+    },
+    "E:\\Develop\\EMGGoalGame\\emg_game\\ai_model.py": {
+      "bytes": 14060,
+      "sha256": "b94a15bbbc1c6218961ff38e0a8b8346a09b1d7df2a44119a588d6af4b02e1ab"
+    },
+    "E:\\Develop\\EMGtrain\\emg_pilot\\live_export.py": {
+      "bytes": 16221,
+      "sha256": "20ca5cecba23b37b89a292abeaa144c1ebe87a30e2885ee23c69fbada1ee1b71"
+    }
+  },
+  "ridge_policy": {
+    "alpha": 5.0,
+    "bias_alpha": 0.01,
+    "weighting": "equal_person_then_within_person_class"
+  },
+  "source_run": "E:\\Develop\\EMGtrain\\results\\personalization_four_modes\\motion_pose_rls_20261111T173029_952114Z_28087090",
+  "provenance": "Fresh all-development classifier-role fit after retrospective outer comparison. This full-fit model has no independent test metric.",
+  "train_code_commit": "10ae8530c1927a3404163d0812d4c2b9823ab8aa",
+  "channel_correction": "User confirmation 2026-11-16: historical triceps CH2 is physically brachioradialis on the same right arm.",
+  "emg": {
+    "features": [
+      "s1_raw_rms_mean",
+      "s1_raw_rms_median",
+      "s1_raw_rms_p90",
+      "s1_raw_mav_mean",
+      "s1_raw_mav_median",
+      "s1_raw_mav_p90",
+      "s1_raw_wl_mean",
+      "s1_raw_wl_median",
+      "s1_raw_wl_p90",
+      "s2_raw_rms_mean",
+      "s2_raw_rms_median",
+      "s2_raw_rms_p90",
+      "s2_raw_mav_mean",
+      "s2_raw_mav_median",
+      "s2_raw_mav_p90",
+      "s2_raw_wl_mean",
+      "s2_raw_wl_median",
+      "s2_raw_wl_p90"
+    ],
+    "mean": [
+      169.9165309678849,
+      142.58376584735004,
+      318.49994005276375,
+      134.85099149322406,
+      112.41121339377933,
+      256.340849706882,
+      8589.32040799542,
+      6915.69650328648,
+      16435.328052802513,
+      84.43592399069792,
+      64.36721503748453,
+      161.37386281175583,
+      65.16530982369115,
+      49.245231508671935,
+      125.59398341014392,
+      4756.371529818018,
+      3512.608449573143,
+      9189.497830946157
+    ],
+    "scale": [
+      87.36739244777259,
+      76.05134259903723,
+      181.13277785302984,
+      71.00005206483134,
+      60.65701131886659,
+      153.00534074297673,
+      4563.0897987820645,
+      3670.9663627081163,
+      9699.63756879829,
+      42.32526795241697,
+      41.10090168047084,
+      80.8099884558486,
+      34.83261652189703,
+      33.17543034307105,
+      66.90190676631543,
+      2550.881909592102,
+      2376.0269917894184,
+      4851.228249950525
+    ],
+    "weights": [
+      [
+        0.05459079864628883,
+        -0.05459079864628577
+      ],
+      [
+        0.11417192381314903,
+        -0.11417192381314832
+      ],
+      [
+        0.107805950942494,
+        -0.10780595094249418
+      ],
+      [
+        -0.062188250203050285,
+        0.062188250203047295
+      ],
+      [
+        -0.021678243901314332,
+        0.021678243901312757
+      ],
+      [
+        -0.038375474987380566,
+        0.03837547498738294
+      ],
+      [
+        -0.15112125795777234,
+        0.15112125795777168
+      ],
+      [
+        -0.06469066801011947,
+        0.0646906680101208
+      ],
+      [
+        -0.028067282768483873,
+        0.02806728276848197
+      ],
+      [
+        0.07190997253881763,
+        -0.07190997253881701
+      ],
+      [
+        -0.10204860965525306,
+        0.10204860965525382
+      ],
+      [
+        0.0588671847400618,
+        -0.058867184740064915
+      ],
+      [
+        0.10278456399991685,
+        -0.10278456399991767
+      ],
+      [
+        -0.004348976169058663,
+        0.004348976169057963
+      ],
+      [
+        0.22797704778534655,
+        -0.22797704778534453
+      ],
+      [
+        -0.02102196282078197,
+        0.02102196282078092
+      ],
+      [
+        0.09765595585359563,
+        -0.09765595585359507
+      ],
+      [
+        -0.3681588831938357,
+        0.3681588831938374
+      ],
+      [
+        0.4999813439797022,
+        0.4999813439797024
+      ]
+    ]
+  },
+  "pose": {
+    "features": [
+      "start_extension_margin_deg",
+      "end_extension_margin_deg",
+      "peak_flexion_margin_deg",
+      "rom_margin_deg",
+      "duration_s",
+      "flexion_speed_p90",
+      "extension_speed_p90",
+      "trunk_excess_max_deg",
+      "trunk_excess_mean_deg",
+      "trunk_excess_time_s",
+      "trunk_excess_longest_s",
+      "upperarm_excess_max_deg",
+      "upperarm_excess_mean_deg",
+      "upperarm_excess_time_s",
+      "upperarm_excess_longest_s"
+    ],
+    "mean": [
+      -9.8603099260313,
+      3.884139224903662,
+      8.646832313564493,
+      28.36656194026589,
+      2.687153778344879,
+      138.85642967312566,
+      185.75778122522962,
+      0.07007152045980679,
+      0.009795381985876418,
+      0.015338177941752601,
+      0.01428955413164057,
+      3.958208544164787,
+      1.0844644473885765,
+      0.27745347896099837,
+      0.24124307583676777
+    ],
+    "scale": [
+      23.098997880159022,
+      6.509599863521309,
+      14.214768585434836,
+      15.636408514880097,
+      0.9591568197359509,
+      33.54088669818104,
+      293.9960969355915,
+      0.45257300572790904,
+      0.07360251121235957,
+      0.10060519692510943,
+      0.0984862236489741,
+      8.395440807722645,
+      3.1584658375746058,
+      0.5447269965013171,
+      0.4890889750445828
+    ],
+    "weights": [
+      [
+        -0.08351270756927191,
+        0.0835127075692734
+      ],
+      [
+        -0.06294254514533618,
+        0.0629425451453365
+      ],
+      [
+        -0.08477519874940538,
+        0.0847751987494074
+      ],
+      [
+        -0.19000141114137575,
+        0.19000141114137353
+      ],
+      [
+        -0.010328068669245771,
+        0.010328068669245818
+      ],
+      [
+        0.016056167039300042,
+        -0.016056167039300098
+      ],
+      [
+        0.23454196298208332,
+        -0.23454196298208166
+      ],
+      [
+        0.08544963180585984,
+        -0.0854496318058608
+      ],
+      [
+        -0.022395300298742163,
+        0.022395300298743214
+      ],
+      [
+        -0.004902397622238721,
+        0.004902397622241588
+      ],
+      [
+        -0.056144803749284836,
+        0.056144803749282164
+      ],
+      [
+        0.05139044311847657,
+        -0.05139044311847841
+      ],
+      [
+        -0.18072093184553953,
+        0.18072093184554094
+      ],
+      [
+        0.19773638983308425,
+        -0.1977363898330822
+      ],
+      [
+        0.16117610137920363,
+        -0.1611761013792054
+      ],
+      [
+        0.4999813439797022,
+        0.4999813439797024
+      ]
+    ]
+  },
+  "sha256": "45a8bc7dcc05510e5e50922770730b18e3bb4070e1f10ce74d9465486744b2ed"
+}

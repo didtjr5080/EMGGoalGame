@@ -12,12 +12,12 @@ from urllib.parse import urlsplit
 from .game_data import load_package
 from .live import LiveSession, devices
 
-UI_VERSION='rehab-quest-v24'
+UI_VERSION='rehab-quest-v25'
 
 IMAGE_PATHS=frozenset(['/images/arm-wrestling-arena.png','/images/rep-quest-logo-v1.png','/images/rehab-quest-logo.png','/images/rehab-quest-logo-transparent.png'])
 STATIC_FILES={
     '/':'index.html','/app.js':'app.js','/style.css':'style.css',
-    '/settings.js':'settings.js',
+    '/settings.js':'settings.js','/ai.js':'ai.js',
     '/imported_model.mjs':'imported_model.mjs',
     '/models/quest_asset/manifest.json':'models/quest_asset/manifest.json',
     '/models/quest_asset/model.bin':'models/quest_asset/model.bin',
@@ -191,6 +191,9 @@ def make_server(package, port=8766, settings_path=None):
                 return self.reply(200,asset.read_bytes(),mime)
             if path=='/api/devices':
                 return self.reply(200,devices())
+            if path=='/api/ai/export':
+                with live.lock:
+                    return self.reply(200,live.research.export(),extra={'Content-Disposition':'attachment; filename=quest_ai_session.json'})
             if path=='/api/camera.jpg':
                 with live.lock:
                     jpeg=live.jpeg
@@ -222,7 +225,7 @@ def make_server(package, port=8766, settings_path=None):
             origin=self.headers.get('Origin')
             if origin and origin not in (f'http://127.0.0.1:{self.server.server_port}',f'http://localhost:{self.server.server_port}'):
                 return self.reply(403,{'error':'다른 페이지에서 게임을 조작할 수 없습니다.'})
-            if self.path not in ('/api/control','/api/settings','/api/live/control'):
+            if self.path not in ('/api/control','/api/settings','/api/live/control','/api/ai/control'):
                 return self.reply(404,{'error':'경로를 찾을 수 없습니다.'})
             try:
                 length=int(self.headers.get('Content-Length','0'))
@@ -232,7 +235,33 @@ def make_server(package, port=8766, settings_path=None):
                 if not isinstance(payload,dict):
                     raise ValueError('JSON 객체가 필요합니다.')
                 with lock:
-                    if self.path=='/api/settings':
+                    if self.path=='/api/ai/control':
+                        with live.lock:
+                            if live.mode=='playing':
+                                raise ValueError('Pause exercise before changing AI setup or reviewing labels.')
+                            action=payload.get('action')
+                            ai=live.research
+                            if action=='configure' and set(payload)=={'action','settings'}:
+                                ai.configure(payload['settings'])
+                            elif action=='new' and set(payload)=={'action','user'}:
+                                ai.new(payload['user'])
+                            elif action=='review' and set(payload)=={'action','id','label','reviewer'}:
+                                ai.review(payload['id'],payload['label'],payload['reviewer'])
+                            elif action=='finalize' and set(payload)=={'action'}:
+                                ai.finalize()
+                            elif action=='freeze' and set(payload)=={'action'}:
+                                ai.freeze()
+                            elif action=='clear' and set(payload)=={'action'}:
+                                ai.clear_personal()
+                            elif action=='save' and set(payload)=={'action'}:
+                                ai.save()
+                            elif action=='restore' and set(payload)=={'action','session','user'}:
+                                ai.restore(payload['session'],payload['user'])
+                            else:
+                                raise ValueError('Unknown AI operation.')
+                            if action in ('configure','new','freeze','clear','restore','finalize'):
+                                live.reset()
+                    elif self.path=='/api/settings':
                         if set(payload)!={'mode'} or payload['mode'] not in ('live','replay'):
                             raise ValueError('입력 모드를 확인하세요.')
                         quest.control({'action':'pause'})

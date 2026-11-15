@@ -1,10 +1,13 @@
+import {setupAI} from './ai.js';
 export function setupSettings({request, setState, getState, showError, isBusy}) {
   const $ = id => document.getElementById(id);
+  const aiUI=setupAI({request,setState,showError});
   let pending=false, loading=false, stopped=false, previewPending=false, lastLive=null, savedPort='', revision=0;
   let sessionPreviewPending=false;
   const phases={none:'연결 후 안정 보정을 시작하세요.',rest:'힘을 빼고 팔을 편 자세를 3초 유지하세요.',
     rest_done:'안정 보정 완료. 팔을 굽혀 힘을 준 채 수축 보정을 진행하세요.',active:'팔을 굽혀 힘을 준 자세를 3초 유지하세요.',complete:'보정 완료. 팔을 편 상태에서 게임을 시작하세요.'};
   function update(state) {
+    aiUI.update(state);
     const t=state.telemetry;
     if (!t) return;
     lastLive=state;

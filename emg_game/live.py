@@ -7,6 +7,8 @@ import time
 from collections import deque
 from pathlib import Path
 from .common import pose_model_path
+from .ai_features import CausalStream, ClockAlignment, pose_features
+from .ai_model import ResearchSession
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = 'time_us,biceps_env,biceps_raw,brachio_env,brachio_raw'
@@ -109,7 +111,49 @@ class LiveSession:
         self.samples = []
         self.rest = None
         self.generation = 0
+        self.research = ResearchSession(pose_model_path().parent/'live_ai.json', self.settings_path.parent/'research_sessions')
+        self.ai_signal = CausalStream()
+        self.ai_pose = deque(maxlen=2000)
+        self.ai_upper_origin = None
+        self.ai_uncertainty = None
+        self.ai_reason = 'EMG clock alignment not available'
         self.reset()
+
+    def ai_cancel(self, reason):
+        if self.cycle is not None and not self.cycle.get('ai_cancelled') and self.research.mode != 'rules':
+            self.cycle['ai_cancelled'] = True
+            self.research.add(f'cancel-{self.generation}-{self.clock()}', self.cycle['start'], self.clock(), None, None,
+                              reason, self.clock(), dict(physical_sync_verified=False))
+
+    def ai_repetition(self, event_id, start, end, rule, timed_out):
+        if self.research.mode == 'rules':
+            return None
+        compute_start = time.perf_counter()
+        reason = None
+        features = None
+        try:
+            if timed_out:
+                raise ValueError('repetition timeout')
+            if self.cycle is not None and self.cycle.get('ai_quality_reason'):
+                raise ValueError(self.cycle['ai_quality_reason'])
+            if not self.ai_signal.rows or self.ai_signal.rows[0][0] > start or self.ai_signal.rows[-1][0]+.002001 < end:
+                raise ValueError('EMG block does not cover the complete repetition')
+            if self.settings['arm'] != 'right':
+                raise ValueError('artifact supports confirmed right-arm profile only')
+            if self.ai_uncertainty is None or self.ai_uncertainty > .05:
+                raise ValueError('EMG/camera software alignment unavailable or uncertainty >50ms')
+            if self.ai_reason:
+                raise ValueError(self.ai_reason)
+            features = dict(emg=self.ai_signal.features(start, end), pose=pose_features(list(self.ai_pose), start, end))
+        except ValueError as error:
+            reason = str(error)
+        row = self.research.add(event_id, start, end, features, None if timed_out else rule, reason,
+                                 self.clock(), dict(alignment_uncertainty_s=self.ai_uncertainty,
+                                                    physical_sync_verified=False, camera_clock='read completion'))
+        row['decision_at'] = self.clock()
+        row['compute_ms'] = (time.perf_counter()-compute_start)*1000
+        row['end_to_decision_s'] = row['decision_at']-end
+        return row
 
     def reset(self):
         self.auto_resume = False
@@ -133,6 +177,11 @@ class LiveSession:
     def fail(self, device, message):
         with self.lock:
             self.auto_resume = False
+            self.ai_cancel(f'{device}: {message}')
+            self.ai_signal = CausalStream()
+            self.ai_reason = str(message)
+            if self.research.mode != 'rules' or self.research.personal is not None:
+                self.research.invalidate('device error: '+str(message))
             self.errors[device] = str(message)
             self.calibration = None
             self.phase = 'none'
@@ -141,20 +190,45 @@ class LiveSession:
             if self.mode == 'playing':
                 self.mode = 'paused'
 
-    def feed_emg(self, row):
+    def feed_emg(self, row, sample_time=None, alignment_uncertainty=None):
         with self.lock:
+            try:
+                if sample_time is not None:
+                    self.ai_signal.feed(sample_time, [row[1], row[3]])
+                    self.ai_reason = self.ai_signal.reason
+                    self.ai_uncertainty = alignment_uncertainty
+                else:
+                    self.ai_uncertainty = None
+                    self.ai_reason = 'EMG clock alignment not available'
+                if self.cycle is not None and (alignment_uncertainty is None or alignment_uncertainty > .05):
+                    self.cycle['ai_quality_reason'] = 'alignment missing/excessive during repetition'
+            except ValueError as error:
+                self.ai_signal = CausalStream()
+                self.ai_reason = str(error)
+                if self.cycle is not None:
+                    self.cycle['ai_quality_reason'] = str(error)
             if self.clock()-self.emg_at > .35:
                 self.auto_resume = False
             if self.clock()-self.emg_at > .35 and self.mode == 'playing':
+                self.ai_cancel('EMG receive gap')
                 self.mode = 'paused'
                 self.cycle, self.armed = None, False
             self.emg.append(row)
             self.emg_at = self.clock()
 
-    def feed_pose(self, pose, jpeg=None):
+    def feed_pose(self, pose, jpeg=None, capture_time=None):
         with self.lock:
             now = self.clock()
+            if pose is not None:
+                if self.ai_upper_origin is None:
+                    self.ai_upper_origin = pose['upper']
+                tilt = math.degrees(math.atan2(abs(math.sin(math.radians(pose['trunk']))), abs(math.cos(math.radians(pose['trunk'])))))
+                delta = abs((pose['upper']-self.ai_upper_origin+180) % 360-180)
+                self.ai_pose.append((now if capture_time is None else capture_time, pose['angle'], tilt, delta))
+            elif self.cycle is not None:
+                self.ai_cancel('pose tracking lost')
             if now-self.pose_at > .5:
+                self.ai_cancel('pose timestamp gap')
                 self.cycle = None
                 self.armed = False
                 if self.mode == 'playing':
@@ -183,6 +257,8 @@ class LiveSession:
             raise ValueError('게임을 멈추고 캠·EMG 신호가 정상인지 확인하세요.')
         if phase not in ('rest', 'active') or phase == 'active' and self.rest is None:
             raise ValueError('먼저 힘을 빼고 팔을 편 상태에서 안정 보정을 진행하세요.')
+        if self.research.personal is not None:
+            self.research.invalidate('device reconnect or reference calibration changed')
         self.errors.pop('calibration', None)
         self.auto_resume = False
         self.calibration = None
@@ -241,7 +317,7 @@ class LiveSession:
         if not self.armed:
             return
         if self.cycle is None and angle < extended:
-            self.cycle = dict(start=now, last=now, flexed=False, emg_seconds=0., pose=True, rms=[[], []])
+            self.cycle = dict(start=now, capture_start=self.ai_pose[-1][0] if self.ai_pose else now, last=now, flexed=False, emg_seconds=0., pose=True, rms=[[], []])
         cycle = self.cycle
         if cycle is None:
             return
@@ -263,13 +339,22 @@ class LiveSession:
             pose_ok = int(cycle['pose'] and cycle['flexed'] and self.settings['min_duration'] <= duration <= self.settings['max_duration'])
             valid = emg & pose_ok
             num = len(self.history)+1
-            self.history.append(dict(id=f'live-{self.generation}-{num}', attempt_id=f'LIVE-SET{num}',
+            event_id = f'live-{self.generation}-{num}'
+            ai = self.ai_repetition(event_id, cycle.get('capture_start', cycle['start']), self.ai_pose[-1][0] if self.ai_pose else now, valid, duration > self.settings['max_duration'])
+            count = not (ai is not None and ai['role'] == 'calibration')
+            if self.research.mode == 'ai' and ai is not None:
+                prediction = ai['rls']
+                valid = prediction['valid'] if prediction else None
+                emg = prediction['emg']['label'] if prediction else None
+                pose_ok = prediction['pose']['label'] if prediction else None
+                count = count and prediction is not None
+            self.history.append(dict(id=event_id, attempt_id=f'LIVE-SET{num}',
                                      valid=valid, emg_valid=emg, pose_valid=pose_ok, reference_valid=None,
                                      rms1=statistics.fmean(cycle['rms'][0]), rms2=statistics.fmean(cycle['rms'][1])))
             self.elapsed += duration
-            self.valid += valid
-            self.invalid += 1-valid
-            self.streak = self.streak+1 if valid else 0
+            self.valid += valid if count else 0
+            self.invalid += 1-valid if count else 0
+            self.streak = self.streak+1 if count and valid else 0
             self.best = max(self.best, self.streak)
             self.cycle, self.armed = None, False
             if self.valid >= self.settings['goal']:
@@ -279,6 +364,7 @@ class LiveSession:
         with self.lock:
             fresh = self.fresh()
             if self.mode == 'playing' and not fresh:
+                self.ai_cancel('stale pose/EMG input')
                 self.auto_resume = (self.pose is None or self.clock()-self.pose_at >= .5) and self.clock()-self.emg_at < .35 and not self.errors
                 self.mode = 'paused'
                 self.cycle = None
@@ -295,7 +381,7 @@ class LiveSession:
                         telemetry=dict(connected=self.connected, fresh=fresh, errors=self.errors.copy(),
                                        auto_resume=self.auto_resume, angle=self.pose['angle'] if fresh else None, env=self.levels(),
                                        calibration=phase, progress=min(1, (self.clock()-self.phase_start)/3) if phase in ('rest', 'active') else 0,
-                                       ready=fresh and self.calibration is not None), settings=self.settings.copy())
+                                       ready=fresh and self.calibration is not None), settings=self.settings.copy(), ai=self.research.snapshot())
 
     def control(self, payload):
         with self.lock:
@@ -308,6 +394,7 @@ class LiveSession:
                 self.settings = validate_settings({**self.settings, 'goal':payload.get('goal', self.settings['goal'])})
                 self.reset()
             elif action == 'reset':
+                self.ai_cancel('manual reset')
                 self.reset()
             elif action == 'start':
                 if self.mode not in ('ready', 'paused') or not self.fresh() or self.calibration is None:
@@ -316,6 +403,7 @@ class LiveSession:
                 self.auto_resume = False
                 self.cycle, self.armed = None, False
             elif action == 'pause':
+                self.ai_cancel('manual pause')
                 self.auto_resume = False
                 if self.mode == 'playing':
                     self.mode = 'paused'
@@ -341,6 +429,13 @@ class LiveSession:
             temporary.write_text(json.dumps(settings, ensure_ascii=False, indent=2), encoding='utf-8')
             temporary.replace(self.settings_path)
             self.errors, self.rest, self.calibration, self.phase = {}, None, None, 'none'
+            self.ai_signal = CausalStream()
+            self.ai_pose.clear()
+            self.ai_upper_origin = None
+            self.ai_uncertainty = None
+            self.ai_reason = 'EMG clock alignment not available'
+            if self.research.personal is not None:
+                self.research.invalidate('device reconnect or reference calibration changed')
             self.emg.clear()
             self.pose, self.jpeg = None, None
             self.pose_at = self.emg_at = -math.inf
@@ -352,6 +447,9 @@ class LiveSession:
                 worker.start()
 
     def close(self):
+        self.ai_cancel('device disconnected')
+        if self.research.personal is not None:
+            self.research.invalidate('device disconnected')
         self.auto_resume = False
         self.stop.set()
         for worker in self.threads:
@@ -369,6 +467,7 @@ class LiveSession:
         try:
             import serial
             parser = StreamParser()
+            alignment = ClockAlignment()
             clipped = deque(maxlen=100)
             with serial.Serial(self.settings['port'], 460800, timeout=.2) as conn:
                 conn.dtr = False
@@ -386,7 +485,8 @@ class LiveSession:
                             clipped.append(any(row[i] <= 2 or row[i] >= 4093 for i in (1, 3)) or any(row[i] >= 4093 for i in (0, 2)))
                             if len(clipped) == 100 and sum(clipped) > 5:
                                 raise ValueError('ADC 포화 또는 센서 단선: 부착·배선을 확인하세요.')
-                            self.feed_emg(row)
+                            sample_time, uncertainty = alignment.feed(parser.previous, self.clock())
+                            self.feed_emg(row, sample_time, uncertainty)
                     if self.clock()-max(started, self.emg_at) > 2:
                         raise ValueError('유효한 센서 데이터가 없습니다. 펌웨어·케이블·프로필을 확인하세요.')
         except Exception as error:
@@ -411,6 +511,7 @@ class LiveSession:
                 previous = -1
                 while not self.stop.is_set():
                     ok, frame = camera.read()
+                    capture_time = self.clock()
                     if not ok:
                         raise ValueError('카메라 영상 수신이 중단됐습니다.')
                     stamp = max(previous+1, int(self.clock()*1000))
@@ -428,7 +529,7 @@ class LiveSession:
                                 cv2.line(frame, (int(rows[a].x*w), int(rows[a].y*h)),
                                          (int(rows[b].x*w), int(rows[b].y*h)), (50, 220, 220), 3)
                     encoded, jpeg = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 70])
-                    self.feed_pose(pose, jpeg.tobytes() if encoded else None)
+                    self.feed_pose(pose, jpeg.tobytes() if encoded else None, capture_time)
                     self.stop.wait(.07)
         except Exception as error:
             self.fail('camera', error)

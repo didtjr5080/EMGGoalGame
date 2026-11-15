@@ -1,0 +1,8 @@
+{
+  "scope": "synthetic feature-vector CPU prediction benchmark; excludes camera, serial, filter, UI and physical movement",
+  "n": 250,
+  "p50_ms": 0.053499999921768904,
+  "p95_ms": 0.05682999944838229,
+  "max_ms": 0.1325999983237125,
+  "artifact_sha256": "45a8bc7dcc05510e5e50922770730b18e3bb4070e1f10ce74d9465486744b2ed"
+}

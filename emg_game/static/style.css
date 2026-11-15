@@ -191,3 +191,13 @@ body[data-source="live"] .controls-body .field-pair{grid-template-columns:1fr}
 .channel-two{--channel-color:var(--red)}
 @media(max-width:1100px){.brand-logo{width:60px;height:60px}}
 @media(max-width:560px){.brand-logo{width:54px;height:54px}}
+
+.ai-panel{margin:0 24px 20px;padding:16px;border:1px solid var(--border,#46515a);border-radius:6px;color:var(--text,#e9dfc9)}
+.ai-panel summary{cursor:pointer;font-weight:700}.ai-panel p{font-size:13px;line-height:1.6;color:var(--muted,#b3b8bb)}
+.ai-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.ai-confirm{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13px}.ai-confirm input{width:auto}
+.ai-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.ai-status,#aiReport{white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-labels{max-height:260px;overflow:auto}.ai-label-row{padding:8px 0;border-bottom:1px solid #39434a}.ai-label-row label{display:flex;justify-content:space-between;gap:12px;font-size:12px;overflow-wrap:anywhere}.ai-label-row select{width:90px;flex-shrink:0}
+.ai-decision-status{margin:8px 0;font-size:12px;color:#c9b681}#aiReport{font-size:12px}
+@media(max-width:600px){.ai-fields{grid-template-columns:1fr}.ai-panel{margin:0 12px 16px}}
+body[data-source="replay"] .ai-decision-status{display:none}
