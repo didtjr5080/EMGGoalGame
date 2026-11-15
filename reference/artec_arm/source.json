@@ -1,0 +1,24 @@
+{
+  "creator": "Artec 3D",
+  "title": "Arm",
+  "source": "https://www.artec3d.com/ko/3d-models/arm",
+  "download": "https://cdn.artec3d.com/content-hub-3dmodels/arm_stl.zip?VersionId=GvnuvGt7Dp5Vt8SCPK8kdia2Emqu5tT5",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "usage": "Unmodified source archive for Blender scanned grip rebuild; generated asset is cropped, posed and decimated. Runtime uses generated mesh, not original archive.",
+  "sha256": "a6a6f063fc5a8f79c57abedca793674ca8acd376ae1698ae654e469905ffb0db",
+  "files": [
+    {
+      "name": "arm stl/",
+      "size": 0
+    },
+    {
+      "name": "arm stl/arm.stl",
+      "size": 7204384
+    },
+    {
+      "name": "arm stl/license.txt",
+      "size": 17471
+    }
+  ]
+}

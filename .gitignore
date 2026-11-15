@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+settings.json
+settings.tmp
+build/
+dist/
+models/*.task
+
+# Distribution binaries belong in GitHub Releases.
+/releases/*.exe
+/releases/build_manifest.json
+/releases/legacy/
+# Keep local original archives and inactive model versions out of source history.
+/asset/*.zip
+/asset/4cb38344-257f-461b-8fe2-b90c9682a5cd/

@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "policy": {
+    "version": "quest-model-v1",
+    "variant": "all_ai_person_balanced",
+    "model": "motion15_both_rls",
+    "emg_features": 18,
+    "pose_features": 15,
+    "personalization": "emg_and_pose_rls",
+    "fusion": "AND",
+    "weighting": "equal_person_then_within_person_class",
+    "playback": "held_out_OOF_predictions",
+    "live_sensor_supported": false
+  },
+  "source_run": "E:\\Develop\\EMGtrain\\results\\personalization_four_modes\\motion_pose_rls_20261111T173029_952114Z_28087090",
+  "source_hashes": {
+    "E:\\Develop\\EMGtrain\\results\\personalization_four_modes\\motion_pose_rls_20261111T173029_952114Z_28087090\\run_state.json": {
+      "bytes": 68,
+      "sha256": "7a1e33c453b0e899d90eb9e11053400563ee60a635a7885ec3830eed8dc9abde"
+    },
+    "E:\\Develop\\EMGtrain\\results\\personalization_four_modes\\motion_pose_rls_20261111T173029_952114Z_28087090\\experiment_plan.json": {
+      "bytes": 20381,
+      "sha256": "0c35bca870be36b1a94e3e197fd6cbf15a0739c21de2511327d7e51ccdc63c09"
+    },
+    "E:\\Develop\\EMGtrain\\results\\personalization_four_modes\\motion_pose_rls_20261111T173029_952114Z_28087090\\oof_predictions.csv": {
+      "bytes": 1240782,
+      "sha256": "bf54a0369eff03dc9d13fedc01d8520ca2d4a69f76e64d52017509b79078c7d1"
+    },
+    "E:\\Develop\\EMGtrain\\results\\personalization_four_modes\\motion_pose_rls_20261111T173029_952114Z_28087090\\comparison.csv": {
+      "bytes": 7754,
+      "sha256": "d99a19a56c59467b677bbf83fbb81f7a5cacf22192a5affc2997bd3dc3860966"
+    },
+    "E:\\Develop\\EMGtrain\\results\\personalization_four_modes\\motion_pose_rls_20261111T173029_952114Z_28087090\\offline_roles.csv": {
+      "bytes": 157476,
+      "sha256": "e4605dd23ec4b46be876509d0f31e98d8f0b19fc715490fa17c8724c99aab093"
+    },
+    "E:\\Develop\\EMGtrain\\results\\personalization_four_modes\\motion_pose_rls_20261111T173029_952114Z_28087090\\fold_provenance.json": {
+      "bytes": 741825,
+      "sha256": "6e382a3ad66bdea41d038fee8090ebc96cfc6f045666d2c69cd4f33abec3be7c"
+    },
+    "E:\\Develop\\EMGtrain\\results\\harmonized_preprocessing\\prepared_reviewed_20261111T163756_269432Z_c35353e0\\X_emg_features.csv": {
+      "bytes": 172744,
+      "sha256": "6e0eebd96b77bd7f4cd7cf3c8783b07d2b56e26b02f01a8a8a1d4e25b89e4931"
+    },
+    "E:\\Develop\\EMGtrain\\expanded_participant_groups.csv": {
+      "bytes": 1031,
+      "sha256": "96eebd0e9bcf79b225c88b99301402fba3294fb180df25219eecdf557874c2a7"
+    },
+    "E:\\Develop\\EMGtrain\\emg_game_config.json": {
+      "bytes": 557,
+      "sha256": "854fd6f50f4df05b8cf2eb6ee123ceb08b3f6b5ab1bf12bc799526eb0f7a9004"
+    },
+    "E:\\Develop\\EMGtrain\\data\\유준혁(유효27,무효5,판불3)\\M_20261106T041713_717808f9\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "6a41c99af4723d918a44fe533de12798a0ce757bb4655b301dd58f47817d3208"
+    },
+    "E:\\Develop\\EMGtrain\\data\\유준혁(유효27,무효5,판불3)\\M_20261106T041713_717808f9\\pose_metrics.csv": {
+      "bytes": 648730,
+      "sha256": "ac8ffed94db29cf8841e3082accecf425a858616aa1fdec44313ddcacef2c56a"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(정답 후보)\\이근모2\\metadata.json": {
+      "bytes": 5529,
+      "sha256": "6bc6709c8840d8aee9c680d20b986bf437a92f865100c83f6f4c5e8444b9ab91"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(정답 후보)\\이근모2\\pose_metrics.csv": {
+      "bytes": 285289,
+      "sha256": "96076e2f602fc47fc5994ab9f9123c0d0654d548e3531b88093520623619d3c8"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(유효18,무효1,판불1)\\이근모1\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "b30278cc152e8cee2aae397cacb6af3e300db41556e6f1f3efb3a595e29d4de6"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(유효18,무효1,판불1)\\이근모1\\pose_metrics.csv": {
+      "bytes": 436859,
+      "sha256": "ae2963df826bbea8cd55d21a07bd9bd2ebdd5e84b6f085bdc9fff09a2d08f640"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(오답 후보)유효1,무효28,판불7\\이근모(오답 후보)\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "0d851f1781dae3879c0393271e4162c79431de89b1f27a9535966278c10d06f1"
+    },
+    "E:\\Develop\\EMGtrain\\data\\이근모(오답 후보)유효1,무효28,판불7\\이근모(오답 후보)\\pose_metrics.csv": {
+      "bytes": 519405,
+      "sha256": "7bb3e434b9c7229058647f1b7de9de2c1c9148ef3316db029c9efcc901790c39"
+    },
+    "E:\\Develop\\EMGtrain\\data\\임제혁(유효14,무효8,판불10)\\임제혁\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "2a9f505584ca7b35289e5b09a1ee202f0d55a0fc428d8736a42121e7cf8736ec"
+    },
+    "E:\\Develop\\EMGtrain\\data\\임제혁(유효14,무효8,판불10)\\임제혁\\pose_metrics.csv": {
+      "bytes": 584446,
+      "sha256": "17ff20d585c3a028286196baab93f6ee5ece4a0a92dc59e11a4e56c10b20ffed"
+    },
+    "E:\\Develop\\EMGtrain\\data\\천현석 형(유효16,무효2,판불2)\\M_20261106T050019_a292f35f\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "fdaffb42ea979805f5b03681f60f76ff3abe6ace248fa3ea29d38579b605b477"
+    },
+    "E:\\Develop\\EMGtrain\\data\\천현석 형(유효16,무효2,판불2)\\M_20261106T050019_a292f35f\\pose_metrics.csv": {
+      "bytes": 309252,
+      "sha256": "0a424941161383754cef178ab39d0459af11941b621606ebd82946309b9d4705"
+    },
+    "E:\\Develop\\EMGtrain\\data\\박제하(유효25,무효6)\\박제하\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "007124cbd520e5e2e5a7bca74fa4284ef4c9199728f7b0308c828745be4c4812"
+    },
+    "E:\\Develop\\EMGtrain\\data\\박제하(유효25,무효6)\\박제하\\pose_metrics.csv": {
+      "bytes": 503382,
+      "sha256": "2fafdd7453811679b17df1fd606b74c51aec0eb92d1a4bf67a9ec400551771a0"
+    },
+    "E:\\Develop\\EMGtrain\\data\\최형은(유효23,무효4)\\M_20261109T020751_9be30437\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "d77646c852caef4fbefd523eb83d01b9da0e39cbf64fbd508e9fb87fb8f38cf2"
+    },
+    "E:\\Develop\\EMGtrain\\data\\최형은(유효23,무효4)\\M_20261109T020751_9be30437\\pose_metrics.csv": {
+      "bytes": 437343,
+      "sha256": "255fe0472317b9b0cd03f1b885f751b115d97909ef21decab997b09cd59ce64f"
+    },
+    "E:\\Develop\\EMGtrain\\data\\허주영(유효17,무효2,판불1)\\허주영\\metadata.json": {
+      "bytes": 5564,
+      "sha256": "dd3e139b81544a453456ea77349936132d73e5ed56ca576c47514f444b179e46"
+    },
+    "E:\\Develop\\EMGtrain\\data\\허주영(유효17,무효2,판불1)\\허주영\\pose_metrics.csv": {
+      "bytes": 476224,
+      "sha256": "1b7d5f03ab2125d898e757ba843dd2261d8d2214f94dda1243821d728654b8e6"
+    }
+  },
+  "replay_hash": {
+    "bytes": 424633,
+    "sha256": "4235bb1a47bc246860effe9f9e3f7479bdf3f78f93ae0405b3502dc3cce12702"
+  },
+  "training_executed": false,
+  "live_inference": false,
+  "test_rows": 158,
+  "model_metrics": {
+    "training_mean_accuracy": 0.6561083767401138,
+    "test_accuracy": 0.879746835443038,
+    "person_mean_accuracy": 0.8434111749870814,
+    "invalid_recall": 0.8372093023255814,
+    "normal_false_reject_rate": 0.10434782608695647
+  },
+  "reference_design": "https://github.com/didtjr5080/emg_analyzed_game"
+}

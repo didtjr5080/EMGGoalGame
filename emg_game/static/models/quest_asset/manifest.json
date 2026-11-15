@@ -1,0 +1,105 @@
+{
+  "schema": "quest-imported-arms-v1",
+  "inputs": {
+    "source": "1d5deb22c740233380173144ca8ab9cfcb8e41857139438bf36b125b5a4999cf",
+    "config": "093599de5ad5bbe959bdc3a53f52d431134d1154e150252dbbbce656846633c3",
+    "builder": "269edb43db368098e792817f3c8711f87bf32e3afec44895a7b115ec1a39335b",
+    "map": "495a4f979f20ddb92e9288d9d8e0c6b852dd5eaf1f1770b61c278362b1ed3b79",
+    "normalMap": "043e3a4e519087f198199b021766392749bfeaf609596a690903aaca5ce79ed0",
+    "roughnessMap": "5252ed6bf9ae46e83f422c5eb8cffdb0f454f5f55e2222bee8a2a7c666048761",
+    "metalnessMap": "62b3298a9e1dba2f92f29b1004c0585e2c9cb11386bb724d45df325fca60b90b"
+  },
+  "source": "asset/2237f113-ab6a-48f3-a669-2e0f2a3599d4/base.obj",
+  "objects": [
+    "root.6",
+    "root.1",
+    "root.4",
+    "root.3",
+    "root.2",
+    "root.5",
+    "root.0"
+  ],
+  "vertex_count": 326617,
+  "triangle_count": 500000,
+  "rigid_grip_vertices": 136643,
+  "fixed_body_vertices": 27008,
+  "binary_bytes": 24290560,
+  "attributes": {
+    "position": {
+      "offset": 8,
+      "count": 326617,
+      "itemSize": 3,
+      "type": "Float32Array"
+    },
+    "normal": {
+      "offset": 3919412,
+      "count": 326617,
+      "itemSize": 3,
+      "type": "Float32Array"
+    },
+    "uv": {
+      "offset": 7838816,
+      "count": 326617,
+      "itemSize": 2,
+      "type": "Float32Array"
+    },
+    "skinWeight": {
+      "offset": 10451752,
+      "count": 326617,
+      "itemSize": 4,
+      "type": "Float32Array"
+    },
+    "skinIndex": {
+      "offset": 15677624,
+      "count": 326617,
+      "itemSize": 4,
+      "type": "Uint16Array"
+    },
+    "index": {
+      "offset": 18290560,
+      "count": 1500000,
+      "itemSize": 1,
+      "type": "Uint32Array"
+    }
+  },
+  "binary": "/models/quest_asset/model.bin",
+  "textures": {
+    "map": "/models/quest_asset/diffuse.png",
+    "normalMap": "/models/quest_asset/normal.png",
+    "roughnessMap": "/models/quest_asset/roughness.png",
+    "metalnessMap": "/models/quest_asset/metallic.png"
+  },
+  "layout": {
+    "elbows": [
+      [
+        -0.296,
+        0.9960000190734863,
+        0.032
+      ],
+      [
+        0.296,
+        0.9960000190734863,
+        0.032
+      ]
+    ],
+    "shoulders": [
+      [
+        -0.6240000000000001,
+        1.4360000190734863,
+        0.016
+      ],
+      [
+        0.6240000000000001,
+        1.4360000190734863,
+        0.016
+      ]
+    ],
+    "grip": [
+      0.0,
+      1.6760000190734865,
+      0.048
+    ],
+    "floor_y": 0.98,
+    "has_body": true
+  }
+}

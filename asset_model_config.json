@@ -1,0 +1,65 @@
+{
+  "source": "asset/2237f113-ab6a-48f3-a669-2e0f2a3599d4/base.obj",
+  "textures": {
+    "map": "texture_diffuse_00.png",
+    "normalMap": "texture_normal_00.png",
+    "roughnessMap": "texture_roughness_00.png",
+    "metalnessMap": "texture_metallic_00.png"
+  },
+  "scale": 0.8,
+  "floor_y": 0.98,
+  "source_elbows": [
+    [
+      -0.37,
+      0.02,
+      0.04
+    ],
+    [
+      0.37,
+      0.02,
+      0.04
+    ]
+  ],
+  "source_shoulders": [
+    [
+      -0.78,
+      0.57,
+      0.02
+    ],
+    [
+      0.78,
+      0.57,
+      0.02
+    ]
+  ],
+  "source_wrists": [
+    [
+      -0.06,
+      0.58,
+      0.06
+    ],
+    [
+      0.06,
+      0.58,
+      0.06
+    ]
+  ],
+  "source_grip": [
+    0.0,
+    0.87,
+    0.06
+  ],
+  "arm_objects": [
+    "root.0",
+    "root.1"
+  ],
+  "fixed_objects": [
+    "root.5",
+    "root.6"
+  ],
+  "has_body": true,
+  "deform_y_range": [
+    0.22,
+    0.36
+  ]
+}

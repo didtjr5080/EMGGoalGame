@@ -1,0 +1,44 @@
+{
+  "repository": "didtjr5080/emg_analyzed_game",
+  "commit": "5277a641168f12ed1d013d44b2e79dae078252ff",
+  "assets": [
+    {
+      "path": "arm-wrestling-arena.png",
+      "source": "https://raw.githubusercontent.com/didtjr5080/emg_analyzed_game/5277a641168f12ed1d013d44b2e79dae078252ff/emg_mock_game/static/images/arm-wrestling-arena.png",
+      "git_blob_sha": "14cb1e584e09c50b5da89e5668a6055f92ec935b",
+      "sha256": "0ed0243d3823f3d7903bab6362b5a79378d7279133dfcbb17bff9ae306ee1be7"
+    },
+    {
+      "path": "rig/anatomy.png",
+      "source": "single consistent original neutral artwork, background-extraction edit with built-in imagegen",
+      "sha256": "085967fdfe03637505fc9f82aec955156aad31e0aba7b149e75bbb10d36b8081",
+      "size": [
+        1536,
+        1024
+      ],
+      "rendering": "two upper-arm layers, two forearm layers, one shared grip layer, overlap elbow caps; all clipped from the same atlas",
+      "joints": {
+        "elbows": [
+          [
+            405,
+            850,
+            0
+          ],
+          [
+            1100,
+            850,
+            0
+          ]
+        ],
+        "neutral_grip": [
+          780,
+          335,
+          0
+        ],
+        "wrist_fraction": 0.74
+      },
+      "constraints": "fixed 3D limb lengths and elbows; wrists locked straight; shared grip target; oblique projection"
+    }
+  ],
+  "arm_artwork": "articulated-single-atlas-v7"
+}

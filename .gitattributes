@@ -1,0 +1,9 @@
+* text=auto eol=lf
+asset/** -text
+bundled_replay/** -text
+emg_game/static/models/** -text
+emg_game/static/images/** -text
+reference/** -text
+*.png binary
+*.bin binary
+*.zip binary

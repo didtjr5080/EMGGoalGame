@@ -1,0 +1,126 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from emg_game.live import LiveSession, StreamParser, HEADER, validate_settings, pose_metrics
+from tests.test_emg_game import QuestServerTests
+
+
+class LiveTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.now=10.
+        self.session=LiveSession(Path(self.temp.name)/'settings.json',clock=lambda:self.now)
+        self.session.settings=validate_settings({'port':'COM3'})
+        self.session.connected=True
+
+    def frame(self,angle=155,env=100,trunk=0,upper=0,dt=.1):
+        self.now+=dt
+        self.session.feed_emg([env,2000,env,2010])
+        self.session.feed_pose(dict(angle=angle,trunk=trunk,upper=upper))
+
+    def calibrate(self):
+        self.frame()
+        self.session.calibrate('rest')
+        for _ in range(32):self.frame()
+        self.assertEqual(self.session.phase,'rest_done')
+        self.session.calibrate('active')
+        for _ in range(32):self.frame(angle=65,env=500)
+        self.assertEqual(self.session.phase,'complete')
+
+    def rep(self,trunk=0):
+        for angle in [155,145,125,100,80,65,80,100,125,145,155]:
+            self.frame(angle=angle,env=500,trunk=trunk)
+
+    def test_calibration_and_server_owned_and_repetitions(self):
+        self.calibrate()
+        self.session.control({'action':'start'})
+        self.rep()
+        self.assertEqual(self.session.snapshot()['valid_count'],1)
+        self.rep(trunk=35)
+        state=self.session.snapshot()
+        self.assertEqual((state['valid_count'],state['invalid_count']),(1,1))
+        self.assertEqual(state['history'][-1]['pose_valid'],0)
+        with self.assertRaises(ValueError):self.session.control({'action':'step','valid':1})
+        self.session.control({'action':'reset'})
+        self.assertEqual(self.session.snapshot()['valid_count'],0)
+
+    def test_tracking_loss_and_emg_gap_cancel_in_progress_rep(self):
+        self.calibrate();self.session.control({'action':'start'})
+        self.frame();self.frame(angle=80,env=500)
+        self.session.feed_pose(None)
+        self.assertEqual(self.session.snapshot()['mode'],'paused')
+        self.assertIsNone(self.session.cycle)
+        self.assertEqual(self.session.valid,0)
+        self.frame();self.session.control({'action':'start'})
+        self.frame();self.frame(angle=80,env=500)
+        self.frame(dt=1)
+        self.assertEqual(self.session.snapshot()['mode'],'paused')
+        self.assertEqual(self.session.valid,0)
+
+    def test_no_start_before_calibration_and_signal_loss_during_calibration(self):
+        self.frame()
+        with self.assertRaises(ValueError):self.session.control({'action':'start'})
+        self.session.calibrate('rest')
+        self.now+=1
+        self.assertEqual(self.session.snapshot()['telemetry']['calibration'],'none')
+        self.assertIsNone(self.session.calibration)
+
+    def test_bad_calibration_and_reconnect_do_not_reuse_old_calibration(self):
+        self.frame();self.session.calibrate('rest')
+        for _ in range(32):self.frame()
+        self.session.calibrate('active')
+        for _ in range(32):self.frame(angle=65,env=101)
+        self.assertIsNone(self.session.calibration)
+        self.assertIn('calibration',self.session.errors)
+        self.session.close()
+        self.assertFalse(self.session.snapshot()['telemetry']['ready'])
+
+    def test_parser_profile_range_rollover_and_reboot(self):
+        parser=StreamParser()
+        self.assertIsNone(parser.parse('boot log'))
+        self.assertIsNone(parser.parse(HEADER))
+        self.assertEqual(parser.parse('4294967000,100,2000,100,2000'),[100,2000,100,2000])
+        self.assertIsNotNone(parser.parse('1704,100,2000,100,2000'))
+        self.assertIsNone(parser.parse('3704,5000,1,1,1'))
+        with self.assertRaises(ValueError):parser.parse('999999,100,2000,100,2000')
+        with self.assertRaises(ValueError):parser.parse(HEADER)
+        with self.assertRaises(ValueError):StreamParser().parse('time_us,biceps_env,biceps_raw,triceps_env,triceps_raw')
+
+    def test_settings_validation(self):
+        for value in [dict(port='COM3',camera=True),dict(port='../../private'),dict(port='COM3',activation=float('nan')),dict(port='COM3',model_path='x')]:
+            with self.assertRaises(ValueError):validate_settings(value)
+
+    def test_pose_geometry_uses_camera_aspect_and_rejects_hidden_joints(self):
+        from types import SimpleNamespace
+        rows=[SimpleNamespace(x=.5,y=.5,visibility=1.,presence=1.) for _ in range(33)]
+        for index,x,y in [(12,.5,.2),(14,.5,.4),(16,.7,.4),(24,.5,.8)]:
+            rows[index].x,rows[index].y=x,y
+        self.assertAlmostEqual(pose_metrics(rows,640,480,'right')['angle'],90.)
+        rows[14].visibility=.1
+        self.assertIsNone(pose_metrics(rows,640,480,'right'))
+
+
+class LiveAPITests(QuestServerTests):
+    def test_live_mode_requires_calibration_and_cannot_fake_a_rep(self):
+        token=json.loads(self.call('/api/bootstrap')[1])['token']
+        headers={'Content-Type':'application/json','X-Quest-Token':token}
+        _,body=self.call('/api/settings',{'mode':'live'},headers)
+        self.assertEqual(json.loads(body)['source'],'live')
+        from urllib.error import HTTPError
+        for payload in [{'action':'start'},{'action':'advance','valid':1}]:
+            with self.assertRaises(HTTPError) as error:self.call('/api/control',payload,headers)
+            self.assertEqual(error.exception.code,400)
+        with self.assertRaises(HTTPError) as error:
+            self.call('/api/live/control',{'action':'disconnect'})
+        self.assertEqual(error.exception.code,403)
+        with patch('emg_game.server.devices',return_value={'ports':[],'error':None}):
+            self.assertEqual(json.loads(self.call('/api/devices')[1])['ports'],[])
+        self.call('/api/settings',{'mode':'replay'},headers)
+        self.assertEqual(json.loads(self.call('/api/state')[1])['source'],'replay')
+
+
+if __name__=='__main__':unittest.main()

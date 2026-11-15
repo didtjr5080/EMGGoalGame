@@ -1,0 +1,6 @@
+{
+  "method": "built-in imagegen",
+  "transparent_background": true,
+  "source": "poses/neutral.png",
+  "prompt": "Background extraction edit ONLY. Preserve the attached complete arm-wrestling illustration's exact anatomy, neutral pose, engraved ivory-silver style, linework, proportions, canvas1536x1024 and placement. Remove ALL exterior smoky gray glow / halo / rectangular backdrop so every pixel outside the actual arms/hands silhouette is fully alpha transparent, including the triangular gap between forearms. Keep the body silhouette and dark engraved contour fully intact with clean alpha edges. Do NOT redraw or rearrange muscles, fingers, joints or elbows. No new material or additional objects. This is a production layered skeletal animation texture; exact positions matter. Return the same complete two-arm neutral-pose image as a clean transparent PNG. Source elbow centers approximately(405,850),(1100,850) and hand grip center(780,335) must stay fixed."
+}
