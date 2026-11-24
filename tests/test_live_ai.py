@@ -188,6 +188,9 @@ class LivePipelineTests(unittest.TestCase):
             now[0]+=.05;live.feed_emg([500,2000,500,2000],now[0],.002)
             live.feed_pose(dict(angle=80,trunk=0,upper=0))
             live.feed_pose(None)
+            now[0]+=.26
+            live.feed_emg([500,2000,500,2000],now[0],.002)
+            live.snapshot()
             self.assertEqual(live.mode,'paused')
             self.assertTrue(any(r['reason'] for r in live.research.records))
 

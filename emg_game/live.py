@@ -16,6 +16,7 @@ HEADER = 'time_us,biceps_env,biceps_raw,brachio_env,brachio_raw'
 V3_HEADER = 'time_us,biceps_env,biceps_raw,triceps_env,triceps_raw'
 DEFAULTS = dict(port='', baud=460800, camera=0, arm='right', emg_channel=1,
                 goal=10, activation=.25, min_duration=.6, max_duration=12.)
+POSE_LOSS_GRACE = .25
 
 
 def validate_settings(value):
@@ -161,6 +162,8 @@ class LiveSession:
         self.mode = 'ready'
         self.valid = self.invalid = self.streak = self.best = 0
         self.history = []
+        self.cancelled = []
+        self.last_cancel = None
         self.elapsed = 0.
         self.cycle = None
         self.armed = False
@@ -174,10 +177,19 @@ class LiveSession:
             return [0., 0.]
         return [statistics.fmean(row[i] for row in self.emg) for i in (0, 2)]
 
+    def cancel_repetition(self, reason, message):
+        if self.cycle is not None:
+            self.ai_cancel(reason)
+            self.last_cancel = message
+            self.cancelled.append(dict(id=f'cancel-{self.generation}-{len(self.cancelled)+1}',
+                                       attempt_id='취소', cancelled_at_s=self.clock(),
+                                       reason=message, completed_before=len(self.history)))
+        self.cycle, self.armed = None, False
+
     def fail(self, device, message):
         with self.lock:
             self.auto_resume = False
-            self.ai_cancel(f'{device}: {message}')
+            self.cancel_repetition(f'{device}: {message}', str(message))
             self.ai_signal = CausalStream()
             self.ai_reason = str(message)
             if self.research.mode != 'rules' or self.research.personal is not None:
@@ -185,8 +197,6 @@ class LiveSession:
             self.errors[device] = str(message)
             self.calibration = None
             self.phase = 'none'
-            self.cycle = None
-            self.armed = False
             if self.mode == 'playing':
                 self.mode = 'paused'
 
@@ -210,31 +220,29 @@ class LiveSession:
             if self.clock()-self.emg_at > .35:
                 self.auto_resume = False
             if self.clock()-self.emg_at > .35 and self.mode == 'playing':
-                self.ai_cancel('EMG receive gap')
+                self.cancel_repetition('EMG receive gap', '근전도 수신이 끊겨 반복을 취소했습니다.')
                 self.mode = 'paused'
-                self.cycle, self.armed = None, False
             self.emg.append(row)
             self.emg_at = self.clock()
 
     def feed_pose(self, pose, jpeg=None, capture_time=None):
         with self.lock:
             now = self.clock()
+            self.pause_if_input_lost(now)
+            gap = now-self.pose_at
+            recovering = self.pose is None
+            if self.mode == 'playing' and pose is None and gap >= POSE_LOSS_GRACE:
+                self.cancel_repetition('pose tracking lost or timestamp gap', '자세 입력이 끊겨 반복을 취소했습니다. 팔을 펴고 다시 시작하세요.')
+                self.mode = 'paused'
+                self.auto_resume = now-self.emg_at < .35 and not self.errors
             if pose is not None:
                 if self.ai_upper_origin is None:
                     self.ai_upper_origin = pose['upper']
                 tilt = math.degrees(math.atan2(abs(math.sin(math.radians(pose['trunk']))), abs(math.cos(math.radians(pose['trunk'])))))
                 delta = abs((pose['upper']-self.ai_upper_origin+180) % 360-180)
                 self.ai_pose.append((now if capture_time is None else capture_time, pose['angle'], tilt, delta))
-            elif self.cycle is not None:
-                self.ai_cancel('pose tracking lost')
-            if now-self.pose_at > .5:
-                self.ai_cancel('pose timestamp gap')
-                self.cycle = None
-                self.armed = False
-                if self.mode == 'playing':
-                    self.mode = 'paused'
-                    self.auto_resume = True
-            self.pose, self.pose_at, self.jpeg = pose, now, jpeg
+                self.pose_at = now
+            self.pose, self.jpeg = pose, jpeg
             if self.phase in ('rest', 'active'):
                 self.collect()
             if self.mode != 'playing':
@@ -244,13 +252,26 @@ class LiveSession:
                     self.cycle, self.armed = None, False
                 else:
                     return
-            if not self.fresh():
-                self.auto_resume = self.pose is None and now-self.emg_at < .35 and not self.errors
-                self.mode = 'paused'
-                self.cycle = None
-                self.armed = False
+            self.pause_if_input_lost(now)
+            if self.mode != 'playing' or pose is None:
                 return
+            if self.cycle is not None and (recovering or gap > POSE_LOSS_GRACE):
+                # Missing camera intervals cannot contribute to the paired activation time.
+                self.cycle['last'] = now
             self.repetition(now)
+
+    def pause_if_input_lost(self, now):
+        if self.mode != 'playing':
+            return
+        if not self.connected or now-self.emg_at >= .35 or any(key != 'calibration' for key in self.errors):
+            self.cancel_repetition('stale EMG input', '근전도 수신이 끊겨 반복을 취소했습니다.')
+            self.auto_resume = False
+        elif now-self.pose_at >= (POSE_LOSS_GRACE if self.pose is None else .5):
+            self.cancel_repetition('stale pose input', '자세 입력이 끊겨 반복을 취소했습니다. 팔을 펴고 다시 시작하세요.')
+            self.auto_resume = True
+        else:
+            return
+        self.mode = 'paused'
 
     def calibrate(self, phase):
         if self.mode == 'playing' or not self.fresh():
@@ -351,24 +372,21 @@ class LiveSession:
             self.history.append(dict(id=event_id, attempt_id=f'LIVE-SET{num}',
                                      valid=valid, emg_valid=emg, pose_valid=pose_ok, reference_valid=None,
                                      rms1=statistics.fmean(cycle['rms'][0]), rms2=statistics.fmean(cycle['rms'][1])))
+            self.last_cancel = None
             self.elapsed += duration
             self.valid += valid if count else 0
             self.invalid += 1-valid if count else 0
             self.streak = self.streak+1 if count and valid else 0
             self.best = max(self.best, self.streak)
-            self.cycle, self.armed = None, False
+            self.cycle, self.armed = None, angle >= extended
             if self.valid >= self.settings['goal']:
                 self.mode = 'complete'
 
     def snapshot(self):
         with self.lock:
+            self.pause_if_input_lost(self.clock())
             fresh = self.fresh()
-            if self.mode == 'playing' and not fresh:
-                self.ai_cancel('stale pose/EMG input')
-                self.auto_resume = (self.pose is None or self.clock()-self.pose_at >= .5) and self.clock()-self.emg_at < .35 and not self.errors
-                self.mode = 'paused'
-                self.cycle = None
-                self.armed = False
+            pose_fresh = self.connected and self.pose is not None and self.clock()-self.pose_at < .5 and 'camera' not in self.errors
             phase = self.phase
             if phase in ('rest', 'active') and (not fresh or self.clock()-self.phase_start > 6):
                 self.phase = phase = 'none'
@@ -379,7 +397,11 @@ class LiveSession:
                         valid_count=self.valid, invalid_count=self.invalid, elapsed_s=self.elapsed,
                         streak=self.streak, best_streak=self.best, current=None, history=self.history[-16:],
                         telemetry=dict(connected=self.connected, fresh=fresh, errors=self.errors.copy(),
-                                       auto_resume=self.auto_resume, angle=self.pose['angle'] if fresh else None, env=self.levels(),
+                                       auto_resume=self.auto_resume, pose_fresh=pose_fresh,
+                                       last_cancel=self.last_cancel, cancelled_count=len(self.cancelled),
+                                       waiting_for_extension=self.mode == 'playing' and not self.armed,
+                                       extension_angle=self.calibration['rest']['angle']-10 if self.calibration else None,
+                                       angle=self.pose['angle'] if pose_fresh else None, env=self.levels(),
                                        calibration=phase, progress=min(1, (self.clock()-self.phase_start)/3) if phase in ('rest', 'active') else 0,
                                        ready=fresh and self.calibration is not None), settings=self.settings.copy(), ai=self.research.snapshot())
 
@@ -403,11 +425,10 @@ class LiveSession:
                 self.auto_resume = False
                 self.cycle, self.armed = None, False
             elif action == 'pause':
-                self.ai_cancel('manual pause')
+                self.cancel_repetition('manual pause', '일시정지로 반복을 취소했습니다.')
                 self.auto_resume = False
                 if self.mode == 'playing':
                     self.mode = 'paused'
-                self.cycle, self.armed = None, False
             else:
                 raise ValueError('실시간 모드에서는 저장 기록을 진행할 수 없습니다.')
             return self.snapshot()

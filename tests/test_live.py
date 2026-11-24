@@ -52,14 +52,42 @@ class LiveTests(unittest.TestCase):
         self.calibrate();self.session.control({'action':'start'})
         self.frame();self.frame(angle=80,env=500)
         self.session.feed_pose(None)
+        self.assertEqual(self.session.snapshot()['mode'],'playing')
+        self.now+=.26
+        self.session.feed_emg([500,2000,500,2010])
         self.assertEqual(self.session.snapshot()['mode'],'paused')
         self.assertIsNone(self.session.cycle)
         self.assertEqual(self.session.valid,0)
+        self.assertIn('자세',self.session.cancelled[-1]['reason'])
         self.frame();self.assertEqual(self.session.mode,'playing')
         self.frame();self.frame(angle=80,env=500)
         self.frame(dt=1)
         self.assertEqual(self.session.snapshot()['mode'],'paused')
         self.assertEqual(self.session.valid,0)
+        self.assertIn('근전도',self.session.cancelled[-1]['reason'])
+
+    def test_brief_pose_loss_keeps_repetition_without_crediting_the_gap(self):
+        self.calibrate();self.session.control({'action':'start'})
+        self.frame();self.frame(angle=125,env=500)
+        cycle=self.session.cycle
+        active=cycle['emg_seconds']
+        self.now+=.03
+        self.session.feed_pose(None)
+        self.assertFalse(self.session.snapshot()['telemetry']['pose_fresh'])
+        self.frame(angle=95,env=500,dt=.06)
+        self.assertIs(self.session.cycle,cycle)
+        self.assertEqual(cycle['emg_seconds'],active)
+        for angle in (75,65,80,100,125,155):
+            self.frame(angle=angle,env=500)
+        self.assertEqual(self.session.valid,1)
+        self.assertEqual(self.session.cancelled,[])
+
+    def test_return_frame_also_arms_the_next_repetition(self):
+        self.calibrate();self.session.control({'action':'start'})
+        self.rep()
+        for angle in (125,100,80,65,80,100,125,155):
+            self.frame(angle=angle,env=500)
+        self.assertEqual(self.session.valid,2)
 
     def test_no_start_before_calibration_and_signal_loss_during_calibration(self):
         self.frame()
@@ -73,11 +101,16 @@ class LiveTests(unittest.TestCase):
         self.calibrate();self.session.control({'action':'start'})
         self.frame();self.frame(angle=80,env=500)
         self.session.feed_pose(None)
+        self.now+=.26
+        self.session.feed_emg([500,2000,500,2010])
         self.assertTrue(self.session.snapshot()['telemetry']['auto_resume'])
         self.frame(angle=80,env=500)
         self.assertEqual(self.session.mode,'playing')
         self.assertIsNone(self.session.cycle)
         self.assertEqual(self.session.valid,0)
+        telemetry=self.session.snapshot()['telemetry']
+        self.assertTrue(telemetry['waiting_for_extension'])
+        self.assertEqual(telemetry['cancelled_count'],1)
         self.frame(angle=155,env=500);self.rep()
         self.assertEqual(self.session.valid,1)
         self.session.feed_pose(None)

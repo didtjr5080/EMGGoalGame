@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from .game_data import load_package
 from .live import LiveSession, devices
 
-UI_VERSION='rehab-quest-v25'
+UI_VERSION='rehab-quest-v27'
 
 IMAGE_PATHS=frozenset(['/images/arm-wrestling-arena.png','/images/rep-quest-logo-v1.png','/images/rehab-quest-logo.png','/images/rehab-quest-logo-transparent.png'])
 STATIC_FILES={
@@ -211,10 +211,12 @@ def make_server(package, port=8766, settings_path=None):
                     if selected['mode']=='live':
                         with live.lock:
                             stream=io.StringIO(newline='')
-                            keys=['id','attempt_id','valid','emg_valid','pose_valid','reference_valid','rms1','rms2']
-                            writer=csv.DictWriter(stream,fieldnames=keys)
+                            keys=['id','attempt_id','valid','emg_valid','pose_valid','reference_valid','rms1','rms2','cancelled_at_s','reason']
+                            writer=csv.DictWriter(stream,fieldnames=keys,extrasaction='ignore')
                             writer.writeheader()
-                            writer.writerows(live.history)
+                            completed = [(i, 0, row) for i, row in enumerate(live.history, 1)]
+                            cancelled = [(row['completed_before'], 1, row) for row in live.cancelled]
+                            writer.writerows(row for _, _, row in sorted(completed + cancelled, key=lambda item: item[:2]))
                         return self.reply(200,('\ufeff'+stream.getvalue()).encode('utf-8'),'text/csv; charset=utf-8',{'Content-Disposition':'attachment; filename="quest_live_log.csv"'})
                     return self.reply(200,quest.export(),'text/csv; charset=utf-8',{'Content-Disposition':'attachment; filename="quest_replay_log.csv"'})
             return self.reply(404,{'error':'경로를 찾을 수 없습니다.'})

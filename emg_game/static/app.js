@@ -3,7 +3,7 @@ import {setupSettings} from './settings.js';
 const $ = id => document.getElementById(id);
 const arena = $("arena"), ctx = arena.getContext("2d"), graph = $("graph"), gc = graph.getContext("2d");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const UI_VERSION="rehab-quest-v25";
+const UI_VERSION="rehab-quest-v27";
 let state = null, token = null, busy = false, elapsed = 0, lastFrame = 0, pulse = 0, lastAngle = 155, errorTimer;
 let stage = null;
 let assetsReady = false, rendererFault = false;
@@ -79,7 +79,15 @@ function updateHud() {
   $("connection").textContent=live?(state.telemetry.fresh?'캠 · EMG 연결됨':'신호 확인 필요'):'기록 연결됨';
   $("decisionTitle").textContent=live?'내 보정 기준':'반복 판정';
   $("decisionHint").textContent=live?'보정한 신호와 가동 범위·몸통·상완 기준을 함께 확인합니다.':'근전도와 자세가 모두 유효해야 횟수가 올라갑니다.';
-  $("repetitionLabel").textContent=live?`실시간 · 완료 ${state.cursor}회`:$("repetitionLabel").textContent;
+  if(live) {
+    const input=state.telemetry;
+    $("repetitionLabel").textContent=`실시간 · 완료 ${state.cursor}회 · 취소 ${input.cancelled_count}회`;
+    if(state.mode==="playing" && !input.pose_fresh) {
+      $("questHint").textContent="자세 신호 복구 대기 중";
+    } else if(input.waiting_for_extension && input.angle!==null && input.angle<input.extension_angle) {
+      $("questHint").textContent=`팔을 더 펴세요 · 현재 ${Math.round(input.angle)}° / 기준 ${Math.ceil(input.extension_angle)}°`;
+    }
+  }
   if(live)$("sourceHint").textContent='장치 변경·재연결 후 초기 보정이 필요합니다.';
   $("completion").hidden=!["complete","exhausted"].includes(state.mode) || (state.mode==="complete" && pulse>.1 && !reduced);
   $("completeTitle").textContent=state.mode==="complete" ? "목표 달성!" : "기록 재생 완료";
@@ -108,6 +116,10 @@ function updateHud() {
     if(live)$("verdictDetail").textContent=state.telemetry.ready?'팔을 편 상태에서 게임을 시작하세요.':'게임 설정에서 장치 연결과 초기 보정을 완료하세요.';
   }
   if (state.mode==="exhausted") { $("completeText").textContent=`유효 ${state.valid_count}회 / 목표 ${state.goal}회. 목표를 바꾸거나 다른 기록으로 도전하세요.`; $("verdict").textContent="선택한 기록의 끝입니다."; $("verdictDetail").textContent="목표를 낮추거나 다른 대상 기록으로 새 퀘스트를 시작하세요."; }
+  if(live && state.telemetry.last_cancel) {
+    $("verdict").textContent="반복 취소";
+    $("verdictDetail").textContent=state.telemetry.last_cancel;
+  }
   $("graphEmpty").hidden=state.history.length>0;
   const log=$("log"); log.replaceChildren();
   if (!state.history.length) { const tr=document.createElement("tr"), td=document.createElement("td"); td.colSpan=5; td.className="empty"; td.textContent="아직 완료한 반복이 없습니다."; tr.append(td); log.append(tr); }
